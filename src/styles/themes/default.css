@@ -1,0 +1,75 @@
+:root {
+  --atb-bg: #f4f6fb;
+  --atb-panel-bg: #ffffff;
+  --atb-border-color: #d7dce6;
+  --atb-text-color: #1f2937;
+  --atb-text-muted: #6b7280;
+  --atb-focus-color: #93c5fd;
+
+  --atb-font-size: 14px;
+
+  --atb-btn-bg: #2563eb;
+  --atb-btn-color: #ffffff;
+  --atb-btn-border: #2563eb;
+
+  --atb-btn-secondary-bg: #eef2ff;
+  --atb-btn-secondary-color: #3730a3;
+  --atb-btn-secondary-border: #c7d2fe;
+
+  --atb-btn-danger-bg: #ef4444;
+  --atb-btn-danger-color: #ffffff;
+  --atb-btn-danger-border: #dc2626;
+
+  --atb-btn-radius: 8px;
+
+  --atb-select-bg: #ffffff;
+  --atb-select-color: #1f2937;
+  --atb-select-border: #cbd5e1;
+  --atb-select-radius: 8px;
+
+  --atb-progress-track: #e5e7eb;
+  --atb-progress-fill: #2563eb;
+
+  --atb-ally-border: #0ea5e9;
+  --atb-enemy-border: #ef4444;
+  --atb-danger-text: #b91c1c;
+
+  --atb-gauge-hp-track: rgba(12, 27, 61, 0.35);
+  --atb-gauge-hp-fill: linear-gradient(90deg, #16a34a, #22c55e);
+  --atb-gauge-mp-track: rgba(18, 35, 90, 0.32);
+  --atb-gauge-mp-fill: linear-gradient(90deg, #2563eb, #60a5fa);
+  --atb-gauge-action-track: rgba(15, 23, 42, 0.38);
+  --atb-gauge-action-fill: linear-gradient(180deg, #3b82f6 0%, #93c5fd 100%);
+  --atb-gauge-cast-track: rgba(18, 22, 38, 0.52);
+  --atb-gauge-cast-fill: linear-gradient(90deg, #22d3ee 0%, #06b6d4 100%);
+  --atb-gauge-interrupt-text: #ef4444;
+  --atb-gauge-disabled-cross: #f87171;
+  --atb-gauge-status-bg: rgba(10, 14, 22, 0.34);
+  --atb-gauge-avatar-name-bg: rgba(8, 11, 18, 0.45);
+  --atb-gauge-range-bg: rgba(8, 11, 18, 0.42);
+  --atb-gauge-ring-move: #2dd4bf;
+  --atb-gauge-ring-action: #facc15;
+  --atb-gauge-ring-move-start: #34d399;
+  --atb-gauge-ring-move-end: #2dd4bf;
+  --atb-gauge-ring-action-start: #f59e0b;
+  --atb-gauge-ring-action-end: #fde047;
+  --atb-gauge-ring-track-inner: rgba(15, 23, 42, 0.28);
+  --atb-gauge-ring-track-outer: rgba(15, 23, 42, 0.56);
+  --atb-gauge-ring-center-border: rgba(255, 255, 255, 0.44);
+  --atb-gauge-ring-center-highlight: rgba(255, 255, 255, 0.6);
+  --atb-gauge-ring-center-shadow: rgba(10, 20, 40, 0.38);
+  --atb-gauge-ring-center-icon: rgba(255, 255, 255, 0.94);
+  --atb-gauge-ring-track: rgba(15, 23, 42, 0.48);
+  --atb-gauge-ring-center-bg: rgba(8, 11, 18, 0.5);
+}
+
+body {
+  margin: 0;
+  background: var(--atb-bg);
+  color: var(--atb-text-color);
+  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}

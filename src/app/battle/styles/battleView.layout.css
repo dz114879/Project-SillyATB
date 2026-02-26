@@ -1,0 +1,45 @@
+.battle-view {
+  --battle-side-column-min-width: 150px;
+  --battle-side-column-max-width: 180px;
+  --battle-center-column-min-width: 580px;
+  --battle-command-panel-width: 640px;
+  --battle-side-drawer-width: var(--battle-side-column-max-width);
+  --battle-side-drawer-mobile-width: min(78vw, 360px);
+  --battle-side-drawer-animation-ms: 180ms;
+  --battle-drawer-z-index: 30;
+  --battle-drawer-rail-z-index: 35;
+  --battle-drawer-overlay-z-index: 20;
+}
+
+.battle-view--classic {
+  grid-template-columns:
+    minmax(var(--battle-side-column-min-width), var(--battle-side-column-max-width))
+    minmax(var(--battle-center-column-min-width), 1fr)
+    minmax(var(--battle-side-column-min-width), var(--battle-side-column-max-width));
+}
+
+.battle-view--immersive {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.battle-view--slow {
+  box-shadow: inset 0 0 0 1px var(--atb-focus-color);
+}
+
+@media (max-width: 1200px) {
+  .battle-view {
+    --battle-side-column-min-width: 132px;
+    --battle-side-column-max-width: 160px;
+    --battle-center-column-min-width: 430px;
+  }
+}
+
+@media (max-width: 960px) {
+  .battle-view {
+    --battle-side-drawer-width: var(--battle-side-drawer-mobile-width);
+  }
+
+  .battle-view--classic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

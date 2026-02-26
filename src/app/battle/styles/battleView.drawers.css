@@ -1,0 +1,93 @@
+.battle-view__drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--battle-drawer-overlay-z-index);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.battle-view__drawer-rail {
+  position: fixed;
+  top: 50%;
+  z-index: var(--battle-drawer-rail-z-index);
+  transform: translateY(-50%);
+  width: 30px;
+  min-height: 72px;
+  border: 1px solid var(--atb-border-color);
+  border-radius: 999px;
+  background: var(--atb-panel-bg);
+  color: var(--atb-text-color);
+  cursor: pointer;
+  transition:
+    left var(--battle-side-drawer-animation-ms) ease,
+    right var(--battle-side-drawer-animation-ms) ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.battle-view__drawer-rail:hover {
+  border-color: var(--atb-focus-color);
+}
+
+.battle-view__drawer-rail--left {
+  left: 10px;
+}
+
+.battle-view__drawer-rail--right {
+  right: 10px;
+}
+
+.battle-view--left-drawer-open .battle-view__drawer-rail--left {
+  left: calc(14px + var(--battle-side-drawer-width) + 10px);
+}
+
+.battle-view--right-drawer-open .battle-view__drawer-rail--right {
+  right: calc(14px + var(--battle-side-drawer-width) + 10px);
+}
+
+.battle-view__side-drawer {
+  position: fixed;
+  top: 14px;
+  bottom: 14px;
+  width: var(--battle-side-drawer-width);
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  z-index: var(--battle-drawer-z-index);
+  pointer-events: none;
+  transition: transform var(--battle-side-drawer-animation-ms) ease;
+}
+
+.battle-view__side-drawer--left {
+  left: 14px;
+  transform: translateX(calc(-100% - 14px));
+  grid-template-rows: auto minmax(220px, 1fr) auto;
+}
+
+.battle-view__side-drawer--right {
+  right: 14px;
+  transform: translateX(calc(100% + 14px));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.battle-view__side-drawer--open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+@media (max-width: 960px) {
+  .battle-view__drawer-rail--left {
+    left: 6px;
+  }
+
+  .battle-view__drawer-rail--right {
+    right: 6px;
+  }
+
+  .battle-view--left-drawer-open .battle-view__drawer-rail--left {
+    left: calc(14px + var(--battle-side-drawer-width) + 6px);
+  }
+
+  .battle-view--right-drawer-open .battle-view__drawer-rail--right {
+    right: calc(14px + var(--battle-side-drawer-width) + 6px);
+  }
+}

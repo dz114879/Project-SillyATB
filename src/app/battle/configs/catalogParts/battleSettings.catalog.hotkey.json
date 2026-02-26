@@ -1,0 +1,65 @@
+[
+  {
+    "id": "hotkey.togglePause",
+    "category": "hotkey",
+    "label": "暂停/继续",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.castSelectedSkill",
+    "category": "hotkey",
+    "label": "施放当前选中技能",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.folder.attack",
+    "category": "hotkey",
+    "label": "切换技能分类：攻击",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.folder.buff",
+    "category": "hotkey",
+    "label": "切换技能分类：增益",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.folder.debuff",
+    "category": "hotkey",
+    "label": "切换技能分类：减益",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.folder.escape",
+    "category": "hotkey",
+    "label": "切换技能分类：脱离",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.blacklist",
+    "category": "hotkey",
+    "label": "禁用键位黑名单",
+    "type": "hotkeyList",
+    "default": "Escape,Tab",
+    "locked": false,
+    "visible": true
+  }
+]

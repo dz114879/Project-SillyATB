@@ -1,0 +1,254 @@
+[
+  {
+    "id": "info.enableRoleInfoPanel",
+    "category": "info",
+    "label": "允许打开角色信息面板",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.showEnemySkillList",
+    "category": "info",
+    "label": "角色信息中显示敌方技能列表",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.atkDef",
+    "category": "info",
+    "label": "我方：攻防",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.animState",
+    "category": "info",
+    "label": "我方：动画状态",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.currentCommand",
+    "category": "info",
+    "label": "我方：当前指令",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.recovery",
+    "category": "info",
+    "label": "我方：后摇",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.statusEffects",
+    "category": "info",
+    "label": "我方：状态效果",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.cooldown",
+    "category": "info",
+    "label": "我方：技能冷却",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.isMoving",
+    "category": "info",
+    "label": "我方：移动中",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.chargeState",
+    "category": "info",
+    "label": "我方：蓄力状态",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.targetPosition",
+    "category": "info",
+    "label": "我方：位置信息",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.mpGauge",
+    "category": "info",
+    "label": "我方：MP 槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.actionGauge",
+    "category": "info",
+    "label": "我方：行动槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.moveGauge",
+    "category": "info",
+    "label": "我方：移动槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.ally.castGauge",
+    "category": "info",
+    "label": "我方：吟唱槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.atkDef",
+    "category": "info",
+    "label": "敌方：攻防",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.animState",
+    "category": "info",
+    "label": "敌方：动画状态",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.currentCommand",
+    "category": "info",
+    "label": "敌方：当前指令",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.recovery",
+    "category": "info",
+    "label": "敌方：后摇",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.statusEffects",
+    "category": "info",
+    "label": "敌方：状态效果",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.cooldown",
+    "category": "info",
+    "label": "敌方：技能冷却",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.isMoving",
+    "category": "info",
+    "label": "敌方：移动中",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.chargeState",
+    "category": "info",
+    "label": "敌方：蓄力状态",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.targetPosition",
+    "category": "info",
+    "label": "敌方：位置信息",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.mpGauge",
+    "category": "info",
+    "label": "敌方：MP 槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.actionGauge",
+    "category": "info",
+    "label": "敌方：行动槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.moveGauge",
+    "category": "info",
+    "label": "敌方：移动槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "info.enemy.castGauge",
+    "category": "info",
+    "label": "敌方：吟唱槽",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  }
+]

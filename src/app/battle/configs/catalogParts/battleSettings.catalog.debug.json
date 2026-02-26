@@ -1,0 +1,63 @@
+[
+  {
+    "id": "debug.enabled",
+    "category": "debug",
+    "label": "启用调试模式",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "debug.enableDebugConsole",
+    "category": "debug",
+    "label": "启用调试控制台工具区",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "debug.enabled",
+      "equals": true
+    }
+  },
+  {
+    "id": "debug.showDebugLogs",
+    "category": "debug",
+    "label": "显示调试日志",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "debug.enabled",
+      "equals": true
+    }
+  },
+  {
+    "id": "debug.logAiNoSkillStandby",
+    "category": "debug",
+    "label": "显示 AI 无技能待命日志",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "debug.showDebugLogs",
+      "equals": true
+    }
+  },
+  {
+    "id": "debug.logHiddenStatusInfo",
+    "category": "debug",
+    "label": "显示隐藏状态相关日志",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "debug.showDebugLogs",
+      "equals": true
+    }
+  }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "id": "gameplay.defaultTimeScale",
+    "category": "gameplay",
+    "label": "默认战斗速度",
+    "type": "number",
+    "default": 1,
+    "locked": false,
+    "visible": true,
+    "min": 0,
+    "max": 1,
+    "step": 0.1,
+    "options": [
+      {
+        "value": 0.2,
+        "label": "0.2"
+      },
+      {
+        "value": 0.5,
+        "label": "0.5"
+      },
+      {
+        "value": 0.8,
+        "label": "0.8"
+      },
+      {
+        "value": 1,
+        "label": "1.0"
+      }
+    ]
+  },
+  {
+    "id": "gameplay.autoStartBattle",
+    "category": "gameplay",
+    "label": "加载完成后自动开始战斗",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "gameplay.autoStartBattleDelaySec",
+    "category": "gameplay",
+    "label": "自动开始延迟（秒）",
+    "type": "number",
+    "default": 0,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "gameplay.autoStartBattle",
+      "equals": true
+    },
+    "min": 0,
+    "max": 30,
+    "step": 0.1
+  },
+  {
+    "id": "gameplay.allowManualPause",
+    "category": "gameplay",
+    "label": "允许手动暂停/继续",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "gameplay.allowStep",
+    "category": "gameplay",
+    "label": "允许单步执行",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "gameplay.allowManualTimeScale",
+    "category": "gameplay",
+    "label": "允许手动调速",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "gameplay.allowBulletTime",
+    "category": "gameplay",
+    "label": "允许子弹时间",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "gameplay.allowManualToggleBulletTime",
+    "category": "gameplay",
+    "label": "允许手动切换子弹时间",
+    "type": "boolean",
+    "default": true,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "gameplay.allowBulletTime",
+      "equals": true
+    }
+  },
+  {
+    "id": "gameplay.autoBulletTimeWhenReady",
+    "category": "gameplay",
+    "label": "行动槽就绪时自动子弹时间",
+    "type": "boolean",
+    "default": false,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "gameplay.allowBulletTime",
+      "equals": true
+    }
+  },
+  {
+    "id": "gameplay.autoBulletTimeMode",
+    "category": "gameplay",
+    "label": "自动子弹时间模式",
+    "type": "select",
+    "default": "untilCast",
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "gameplay.autoBulletTimeWhenReady",
+      "equals": true
+    },
+    "options": [
+      {
+        "value": "untilCast",
+        "label": "直到施放技能"
+      },
+      {
+        "value": "untilCastOrTimeout",
+        "label": "直到施放技能或超时"
+      }
+    ]
+  },
+  {
+    "id": "gameplay.autoBulletTimeMaxDurationTick",
+    "category": "gameplay",
+    "label": "自动子弹时间最大持续（Tick）",
+    "type": "number",
+    "default": 20,
+    "locked": false,
+    "visible": true,
+    "dependsOn": {
+      "settingId": "gameplay.autoBulletTimeMode",
+      "equals": "untilCastOrTimeout"
+    },
+    "min": 5,
+    "max": 60,
+    "step": 5,
+    "options": [
+      {
+        "value": 10,
+        "label": "10 Tick"
+      },
+      {
+        "value": 20,
+        "label": "20 Tick"
+      },
+      {
+        "value": 30,
+        "label": "30 Tick"
+      },
+      {
+        "value": 40,
+        "label": "40 Tick"
+      }
+    ]
+  },
+  {
+    "id": "gameplay.interruptMode",
+    "category": "gameplay",
+    "label": "受击打断模式",
+    "type": "select",
+    "default": "anyDamage",
+    "locked": false,
+    "visible": true,
+    "options": [
+      {
+        "value": "none",
+        "label": "关闭打断"
+      },
+      {
+        "value": "anyDamage",
+        "label": "任意伤害触发"
+      },
+      {
+        "value": "poise",
+        "label": "Poise（预留）"
+      }
+    ]
+  },
+  {
+    "id": "gameplay.enemyAiPriorityRecalcIntervalTick",
+    "category": "gameplay",
+    "label": "敌方 AI 优先级重算间隔（Tick）",
+    "type": "number",
+    "default": 3,
+    "locked": false,
+    "visible": true,
+    "min": 1,
+    "max": 30,
+    "step": 1,
+    "options": [
+      {
+        "value": 1,
+        "label": "1 Tick"
+      },
+      {
+        "value": 3,
+        "label": "3 Tick"
+      },
+      {
+        "value": 5,
+        "label": "5 Tick"
+      },
+      {
+        "value": 10,
+        "label": "10 Tick"
+      }
+    ]
+  }
+]
