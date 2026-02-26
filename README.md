@@ -71,3 +71,9 @@ npm run type-check
 ---
 
 如需进一步了解结构与改动落点，请从开发者文档索引开始阅读。
+
+## 许可证
+
+本项目采用 **AGPL-3.0-only + Commons Clause License Condition v1.0** 授权。
+该组合属于非 OSI 认可的开源许可，并附加了禁止销售/收费服务的限制。
+详情请参阅 [LICENSE](LICENSE)。
