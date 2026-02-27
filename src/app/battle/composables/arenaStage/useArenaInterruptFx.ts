@@ -7,7 +7,7 @@ import {
 
 import type { Character } from '@/domain/battle/types'
 
-const INTERRUPT_TEXT_DURATION_MS = 1200
+const INTERRUPT_TEXT_DURATION_MS = 1400
 const INTERRUPT_THROTTLE_MS = 260
 
 export interface InterruptFxState {

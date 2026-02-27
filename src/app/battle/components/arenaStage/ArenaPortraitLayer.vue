@@ -178,33 +178,46 @@ function onPortraitError(role: 'ally' | 'enemy'): void {
   left: 50%;
   top: 38%;
   transform: translate(-50%, -50%);
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 2px 6px;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.52);
   color: var(--atb-gauge-interrupt-text);
-  font-size: clamp(14px, 1.35vw, 18px);
+  font-size: clamp(18px, 2.2vw, 26px);
   line-height: 1;
   letter-spacing: 0.8px;
   font-weight: 700;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
-  animation: battle-view-interrupt-text 1200ms ease-out forwards;
+  animation: battle-view-interrupt-text 1400ms ease-out forwards;
 }
 
 @keyframes battle-view-interrupt-text {
   0% {
     opacity: 0;
-    transform: translate(-50%, -35%);
+    transform: translate(-50%, -50%) scale(0.3) rotate(-6deg);
   }
 
-  18% {
+  12% {
     opacity: 1;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(1.05) rotate(-6deg);
+  }
+
+  20% {
+    transform: translate(-50%, -50%) scale(0.98) rotate(-6deg);
+  }
+
+  30% {
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
   }
 
   100% {
     opacity: 0;
-    transform: translate(-50%, -88%);
+    transform: translate(-50%, -50%) scale(1) rotate(-6deg);
   }
 }
 
@@ -228,8 +241,8 @@ function onPortraitError(role: 'ally' | 'enemy'): void {
 
 @media (max-width: 900px) {
   .battle-view__cast-interrupt-text {
-    padding: 2px 8px;
-    font-size: clamp(13px, 3.8vw, 16px);
+    padding: 2px 6px;
+    font-size: clamp(16px, 5vw, 21px);
     top: 39%;
   }
 
