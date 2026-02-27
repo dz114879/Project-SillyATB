@@ -47,6 +47,7 @@ export const queueDamageEffect: EffectExecutor = (payload) => {
         power,
         scalingFormula: resolveScalingFormula(effect, runtimePayload),
         hitRateBonus: readNumberPayload(runtimePayload, 'hitRateBonus', effect.hitRateBonus ?? 0),
+        forceHit: runtimePayload.forceHit === true,
         effectiveTags,
       }),
     )

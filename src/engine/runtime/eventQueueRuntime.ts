@@ -15,6 +15,7 @@ import type { ModifierPipeline } from '../hooks/pipeline'
 import { processBattleEventQueue } from '../events/processEventQueue'
 import type { CreateCastSessionPayload } from '../events/types'
 import type { CustomEffectExecutorRegistry } from '@/mods/runtime/registry/customEffectExecutorRegistry'
+import type { AttackOutcomeEvaluator } from '@/mods/runtime/registry/attackOutcomeRuleRegistry'
 import type {
   CommandValidationResult,
   ValidateCommandContext,
@@ -70,6 +71,7 @@ interface CreateEventQueueRuntimeOptions {
     options?: ValidateCommandOptions,
   ) => CommandValidationResult
   customEffectExecutorRegistry: CustomEffectExecutorRegistry
+  evaluateAttackOutcome: AttackOutcomeEvaluator
 }
 
 export interface EventQueueRuntime {
@@ -109,6 +111,7 @@ export function createEventQueueRuntime(options: CreateEventQueueRuntimeOptions)
         cancelCastSessionsByCaster: options.cancelCastSessionsByCaster,
         validateCommand: options.validateCommand,
         customEffectExecutorRegistry: options.customEffectExecutorRegistry,
+        evaluateAttackOutcome: options.evaluateAttackOutcome,
       })
     },
   }

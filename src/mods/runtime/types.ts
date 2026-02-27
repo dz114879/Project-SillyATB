@@ -5,6 +5,11 @@ import type {
   RegisterCommandRuleOptions,
 } from './registry/commandRuleRegistry'
 import type {
+  AttackOutcomeRule,
+  AttackOutcomeRuleRegistry,
+  RegisterAttackOutcomeRuleOptions,
+} from './registry/attackOutcomeRuleRegistry'
+import type {
   CustomEffectExecutor,
   CustomEffectExecutorRegistry,
   RegisterCustomEffectExecutorOptions,
@@ -21,6 +26,7 @@ export interface ModRegistryApi {
   customEffectExecutor: CustomEffectExecutorRegistry
   commandRule: CommandRuleRegistry
   tickSystem: TickSystemRegistry
+  attackOutcomeRule: AttackOutcomeRuleRegistry
 }
 
 export interface ModManifest {
@@ -53,6 +59,11 @@ export interface ModSetupContext {
     ruleId: string,
     rule: ModCommandRule,
     options?: Omit<RegisterCommandRuleOptions, 'source'>,
+  ) => void
+  registerAttackOutcomeRule: (
+    ruleId: string,
+    rule: AttackOutcomeRule,
+    options?: Omit<RegisterAttackOutcomeRuleOptions, 'source'>,
   ) => void
   registerTickSystem: (
     systemId: string,

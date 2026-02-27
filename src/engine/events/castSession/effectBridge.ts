@@ -57,13 +57,16 @@ function createResolvedResultFromAcceptedPerTarget(
   effectType: CastSessionEffectPayload['effectType'],
   effectId: string,
   perTarget: SkillEffectPerTargetResult[],
+  options: {
+    forceFail?: boolean
+  } = {},
 ): SkillEffectResolvedResult {
   const damagePerTarget = perTarget as SkillEffectPerTargetResult<{ damage: number }>[]
   const healPerTarget = perTarget as SkillEffectPerTargetResult<{ heal: number }>[]
   const interruptPerTarget = perTarget as SkillEffectPerTargetResult<{ interrupted: boolean }>[]
 
   if (effectType === 'damage') {
-    return createDamageResolvedResult(effectId, damagePerTarget)
+    return createDamageResolvedResult(effectId, damagePerTarget, options.forceFail ? false : true)
   }
 
   if (effectType === 'heal') {
@@ -143,7 +146,12 @@ export function resolvePendingCastSessionEffectTarget(
     return
   }
 
-  const resolvedResult = createResolvedResultFromAcceptedPerTarget(payload.effectType, payload.effectId, perTarget)
+  const shouldBlockFollowingEffects = payload.effectType === 'damage'
+    && context.getSettingValue('mod.dodgeAndCrit.evadeBlocksFollowingEffects') === true
+    && perTarget.some((entry) => !entry.success && entry.error?.code === 'evaded')
+  const resolvedResult = createResolvedResultFromAcceptedPerTarget(payload.effectType, payload.effectId, perTarget, {
+    forceFail: shouldBlockFollowingEffects,
+  })
   advanceCastSessionByResolvedResult(
     event,
     context,

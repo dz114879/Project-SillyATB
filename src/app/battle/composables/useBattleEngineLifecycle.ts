@@ -9,6 +9,7 @@ import {
   createBattleEngine,
   type BattleEngine,
 } from '@/engine/battleEngine'
+import { enabledMods } from '@/mods/enabledMods'
 
 interface BattleEngineLifecycleStoreActions {
   bindEngine: (engine: BattleEngine) => void
@@ -30,6 +31,7 @@ export function useBattleEngineLifecycle(options: UseBattleEngineLifecycleOption
       createBattleEngine({
         timeScale: options.timeScale.value,
         getSettingValue: options.getSettingValue,
+        mods: enabledMods,
       }),
     )
   })

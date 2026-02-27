@@ -12,6 +12,7 @@ import type {
 import type { BattleSettingValue } from '../../domain/settings/types'
 import type { BattleHookName } from '../hooks/hookBus'
 import type { CustomEffectExecutorRegistry } from '@/mods/runtime/registry/customEffectExecutorRegistry'
+import type { AttackOutcomeEvaluator } from '@/mods/runtime/registry/attackOutcomeRuleRegistry'
 import type {
   CommandValidationResult,
   ValidateCommandContext,
@@ -82,6 +83,7 @@ export interface BattleEventHandlerContext {
     options?: ValidateCommandOptions,
   ) => CommandValidationResult
   customEffectExecutorRegistry: CustomEffectExecutorRegistry
+  evaluateAttackOutcome: AttackOutcomeEvaluator
 }
 
 export interface BattleEventHandlerResult {

@@ -109,6 +109,19 @@ export function createModRuntime(options: CreateModRuntimeOptions): ModRuntime {
 
         registrationTeardowns.push(registerResult.unregister)
       },
+      registerAttackOutcomeRule: (ruleId, rule, registerOptions) => {
+        const registerResult = options.registries.attackOutcomeRule.register(ruleId, rule, {
+          ...registerOptions,
+          source,
+        })
+
+        if (registerResult.status === 'skipped') {
+          context.log('warn', `注册 attack outcome rule "${ruleId}" 被跳过：已存在且 override=false。`)
+          return
+        }
+
+        registrationTeardowns.push(registerResult.unregister)
+      },
       registerTickSystem: (systemId, system, registerOptions) => {
         const registerResult = options.registries.tickSystem.register(systemId, system, {
           ...registerOptions,

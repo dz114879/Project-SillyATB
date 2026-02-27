@@ -16,6 +16,7 @@ Mod System v1 是**本地构建期能力**：
   - custom effect executor 扩展
   - command rule 扩展
   - tick system 扩展
+  - attack outcome rule（命中/暴击/闪避）扩展
 - ❌ 不支持：
   - 远程下载
   - 热更新
@@ -29,8 +30,9 @@ Mod System v1 是**本地构建期能力**：
 2. 新建 `index.ts`，导出一个 `AtbMod`（推荐 `default export`）
 3. 填写 `manifest`（`id/version/apiVersion` 必填）
 4. 在 `setup(context)` 中调用注册 API
-5. 运行 `npm run type-check`
-6. 启动 `npm run dev`，观察控制台与系统日志中的 `[mod-loader]` / `[mod-runtime]` / `[mods]`
+5. 在 `src/mods/enabledMods.ts` 中导入并加入 `enabledMods`（如有设置项，合并到 `enabledModSettings`）
+6. 运行 `npm run type-check`
+7. 启动 `npm run dev`，观察控制台与系统日志中的 `[mod-loader]` / `[mod-runtime]` / `[mods]`
 
 最小模板：
 
@@ -132,6 +134,7 @@ interface ModSetupContext {
   registerCustomEffectExecutor(executorId, executor, options?)
   registerCommandRule(ruleId, rule, options?)
   registerTickSystem(systemId, system, options?)
+  registerAttackOutcomeRule(ruleId, rule, options?)
 }
 ```
 
@@ -301,7 +304,44 @@ context.registerTickSystem('demo.tick-log', ({ currentTick, participants, append
 
 ---
 
-## 7. 全局场地效果（FieldState）建议写法
+## 7. 扩展点 4：Attack Outcome（命中/暴击/闪避）
+
+Attack Outcome 规则用于在 `DamageApply` 阶段决定命中结果：
+
+- 返回 `evaded: true`：目标闪避，伤害不结算
+- 返回 `critical: true`：暴击，`outgoingMultiplier` 会在 DEF 扣减前乘入 m2
+- 返回 `null/undefined`：放行给后续规则或回到默认命中
+
+注册示例：
+
+```ts
+context.registerAttackOutcomeRule('demo.hit-agi', ({ attacker, target, forceHit }) => {
+  if (forceHit) {
+    return null
+  }
+
+  const diff = attacker.computedStats.HIT - target.computedStats.AGI
+
+  if (diff < 0) {
+    return { evaded: true, metadata: { diff } }
+  }
+
+  if (diff > 0) {
+    return { critical: true, outgoingMultiplier: 2, metadata: { diff } }
+  }
+
+  return null
+})
+```
+
+执行语义：
+
+- evaluator 按注册顺序执行规则，**第一个返回非 null 结果即停止**
+- rule 抛错会记录日志并跳过该 rule
+
+---
+
+## 8. 全局场地效果（FieldState）建议写法
 
 在 custom executor 中通过 `payload.context` 操作：
 
@@ -334,7 +374,7 @@ payload: {
 
 ---
 
-## 8. 推荐调试清单（给 Agent）
+## 9. 推荐调试清单（给 Agent）
 
 1. 看控制台：`[mod-loader]` / `[mod-runtime]`
 2. 看战斗日志：`[mods] ...`
@@ -347,7 +387,7 @@ payload: {
 
 ---
 
-## 9. 参考示例
+## 10. 参考示例
 
 - `src/mods/examples/demo-custom-effect/`
 - `src/mods/examples/demo-command-rule/`
@@ -356,7 +396,7 @@ payload: {
 
 ---
 
-## 10. AI Coding Agent 专用执行模板
+## 11. AI Coding Agent 专用执行模板
 
 在自动生成 Mod 时，建议按以下顺序执行：
 

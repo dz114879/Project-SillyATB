@@ -60,6 +60,9 @@ import {
   createCommandRuleRegistry,
 } from '../mods/runtime/registry/commandRuleRegistry'
 import {
+  createAttackOutcomeRuleRegistry,
+} from '../mods/runtime/registry/attackOutcomeRuleRegistry'
+import {
   createCustomEffectExecutorRegistry,
 } from '../mods/runtime/registry/customEffectExecutorRegistry'
 import {
@@ -71,6 +74,7 @@ import {
 import type { CommandValidationResult, ValidateCommandOptions } from './systems/commandSystem'
 import { createModCommandRuleEvaluator } from '../mods/runtime/integration/createModCommandRuleEvaluator'
 import { createModTickSystemRunner } from '../mods/runtime/integration/createModTickSystemRunner'
+import { createModAttackOutcomeEvaluator } from '../mods/runtime/integration/createModAttackOutcomeEvaluator'
 
 export type SnapshotListener = EngineSnapshotListener
 
@@ -158,6 +162,7 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     customEffectExecutor: createCustomEffectExecutorRegistry(),
     commandRule: createCommandRuleRegistry(),
     tickSystem: createTickSystemRegistry(),
+    attackOutcomeRule: createAttackOutcomeRuleRegistry(),
   }
 
   const modRuntime = createModRuntime({
@@ -169,6 +174,11 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
 
   const modCommandRuleEvaluator = createModCommandRuleEvaluator({
     commandRuleRegistry: modRegistries.commandRule,
+    modLogger,
+  })
+
+  const modAttackOutcomeEvaluator = createModAttackOutcomeEvaluator({
+    attackOutcomeRuleRegistry: modRegistries.attackOutcomeRule,
     modLogger,
   })
 
@@ -190,6 +200,7 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     getSettingValue,
     customEffectExecutorRegistry: modRegistries.customEffectExecutor,
     validateCommand: runtimeValidateCommand,
+    evaluateAttackOutcome: modAttackOutcomeEvaluator,
   })
 
   const schedulerFactory: BattleEngineSchedulerFactory =

@@ -1,4 +1,4 @@
-export type BattleSettingCategoryId = 'ui' | 'info' | 'gameplay' | 'hotkey' | 'debug'
+export type BattleSettingCategoryId = 'ui' | 'info' | 'gameplay' | 'hotkey' | 'debug' | 'mod'
 
 export type BattleSettingType = 'boolean' | 'number' | 'select' | 'hotkey' | 'hotkeyList'
 

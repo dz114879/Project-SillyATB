@@ -210,6 +210,25 @@ const MY_FIREBALL: Skill = {
 }
 ```
 
+#### 5.1.1 命中修正（可选）
+
+若需要影响命中/暴击/闪避判定，可在伤害 effect 上加以下字段：
+
+```ts
+{
+  id: 'my_fireball_damage',
+  type: 'damage',
+  eventType: 'DamageApply',
+  basePower: 150,
+  hitRateBonus: 15, // 命中修正（正数提高命中/暴击，负数提高闪避）
+  payload: {
+    forceHit: true, // 跳过命中判定（必中特性，不触发暴击/闪避）
+  },
+}
+```
+
+> `forceHit` 只对伤害生效；若未启用相关 Mod，该字段不会产生额外效果。
+
 ### 5.2 施加状态技能模板
 
 ```ts

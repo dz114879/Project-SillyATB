@@ -30,7 +30,7 @@
 1. 自动发现：支持 `src/mods/**/index.ts`
 2. 加载约束：支持稳定排序与依赖约束（`order + dependsOn`）
 3. 生命周期：支持 setup / teardown，且可重复 start/stop
-4. 扩展能力：支持注册 custom effect executor / command rule / tick system
+4. 扩展能力：支持注册 custom effect executor / command rule / tick system / attack outcome rule
 5. 主链路接入：
    - command rule 接入统一 command 校验链
    - tick system 每 tick 执行，支持 sameTick 入队事件
@@ -61,12 +61,14 @@
   - `customEffectExecutorRegistry.ts`
   - `commandRuleRegistry.ts`
   - `tickSystemRegistry.ts`
-  - 三者都支持 register/get/list/clear，且默认 `override=true`
+  - `attackOutcomeRuleRegistry.ts`
+  - 四者都支持 register/get/list/clear，且默认 `override=true`
 - `integration/`
   - `createModRuntime.ts`：setup/teardown 编排，自动记录 unregister
   - `applyModToEngine.ts`：接入 engine 生命周期
   - `createModCommandRuleEvaluator.ts`：把 command rule registry 串到命令校验
   - `createModTickSystemRunner.ts`：把 tick system registry 串到每 tick 执行
+  - `createModAttackOutcomeEvaluator.ts`：把 attack outcome registry 串到 DamageApply 判定
 - `defaultMods.ts`
   - 默认 discovery + build load plan，并输出加载日志
 
@@ -87,10 +89,11 @@
      - `sortedMods`（最终可加载）
      - `warnings/errors`
 
-3. **创建三类 registry**
+3. **创建四类 registry**
    - customEffectExecutor
    - commandRule
    - tickSystem
+   - attackOutcomeRule
 
 4. **创建 mod runtime**
    - `createModRuntime({ mods, registries, appendSystemLog, logger })`
@@ -103,6 +106,7 @@
 6. **接线到运行主链路**
    - command 校验：统一经过 mod command rule evaluator（玩家/AI/事件入口一致）
    - tick 执行：每 tick 在 `enqueueCastCompletionEvents` 后、`processEventQueue` 前运行 mod tick systems
+   - DamageApply 判定：attack outcome evaluator 在伤害结算前判断暴击/闪避
 
 ### 关键运行语义（必须理解）
 
@@ -162,9 +166,9 @@
 
 ---
 
-## 12.6 三类 Registry 的统一语义（重点）
+## 12.6 四类 Registry 的统一语义（重点）
 
-三类 registry 的行为模型是一致的：
+四类 registry 的行为模型是一致的：
 
 - `register(id, handler, options?)`
 - `get(id)` / `listEntries()` / `clear()`
@@ -172,7 +176,7 @@
 
 ### 覆盖语义（不仅 custom executor）
 
-`customEffectExecutorRegistry`、`commandRuleRegistry`、`tickSystemRegistry` 三者都遵循：
+`customEffectExecutorRegistry`、`commandRuleRegistry`、`tickSystemRegistry`、`attackOutcomeRuleRegistry` 均遵循：
 
 - 默认 `override=true`
 - `override=true`：后注册覆盖先注册
@@ -285,6 +289,30 @@
 
 ---
 
+### 12.7.4 Attack Outcome（命中/暴击/闪避）链路
+
+`registerAttackOutcomeRule(ruleId, rule)` 的运行语义：
+
+1. `createModAttackOutcomeEvaluator` 会按注册顺序执行 rule
+2. **第一个返回非 null 结果的 rule 即终止**（后续规则不再执行）
+3. rule 抛错会记录日志并跳过该 rule，后续规则继续
+
+payload 关键字段：
+
+- `event / attacker / target / skill / effect`
+- `hitRateBonus / forceHit`
+- `getSettingValue`
+
+result 关键字段：
+
+- `evaded`：true 时触发 `onAttackMiss`，并返回 per-target 失败码 `evaded`
+- `critical` + `outgoingMultiplier`：在 DEF 扣减前乘入 m2，并触发 `onCritical`
+- `metadata`：用于日志与结算结果输出
+
+接入点：`DamageApply` handler 在伤害结算前调用 `evaluateAttackOutcome`。
+
+---
+
 ## 12.8 日志与可观测性（排障入口）
 
 日志分两层：
@@ -336,12 +364,13 @@
 2. 重复 mod id / 缺失依赖 / 循环依赖均有明确错误
 3. setup 抛错不影响后续 mod 加载
 4. `stop/start` 与 `ended -> start` 不会重复累积注册副作用
-5. 三类 registry 覆盖语义一致（默认后加载覆盖前加载）
+5. 四类 registry 覆盖语义一致（默认后加载覆盖前加载）
 6. custom executor 未注册/执行异常时，仅当前 effect 失败
 7. cast session 聚合无回归（`resultsByEffectId` / `orderedResults`）
 8. command rule 阻断码固定为 `mod_rule_blocked`，UI 与运行时原因一致
 9. tick system 每 tick 触发，入队事件 sameTick 生效，单系统异常不拖垮主循环
-10. teardown 逆序执行且能恢复被覆盖前的注册项
+10. attack outcome rule 异常只影响自身，`onAttackMiss/onCritical` hook 正常触发
+11. teardown 逆序执行且能恢复被覆盖前的注册项
 
 ---
 

@@ -158,7 +158,8 @@ Guard 规则：
   - `power`（兼容字段）
   - `scalingFormula`
   - `effectiveTags`
-  - `hitRateBonus`（仅 damage，当前 `DamageApply` 未使用，预留）
+  - `hitRateBonus`（仅 damage，用于命中/暴击/闪避判定）
+  - `forceHit`（仅 damage，跳过命中/闪避判定）
   - `castSessionId/effectId/effectType/continueOnFail`
 - `effectiveTags` 来源优先级：`runtimePayload.tags > effect.tags > skill.tags`。
 
@@ -220,6 +221,22 @@ Guard 规则：
 - 受击后读取 `target.statusEffects[].triggers.onHit.reflectDamage`。
 - 反伤通过入队 `DamageApply` 实现，使用 `payload.isReflected` 与 `allowReflectChain` 防止无限链。
 - HP 归零时会入队 `Defeat`（若未重复入队）。
+
+### 5.6.3 命中结果（Attack Outcome）
+
+`DamageApply` 在结算前会调用 `context.evaluateAttackOutcome`：
+
+- `evaded=true`：仅该伤害 effect 失败，per-target `success=false`，`error.code='evaded'`
+- `critical=true`：在 DEF 扣减前乘入 m2（`outgoingMultiplier`）
+- `forceHit=true`：跳过命中/暴击/闪避判定（视为普通命中）
+
+相关 Hook：
+
+- `onAttackMiss`：触发于闪避时
+- `onCritical`：触发于暴击时
+- `onAttackLanded`：仅命中时触发
+
+若启用 `mod.dodgeAndCrit.evadeBlocksFollowingEffects`，闪避会将当前 damage effect 标记为失败，从而影响后续效果推进。
 
 
 ## 5.7 Handler 注册点

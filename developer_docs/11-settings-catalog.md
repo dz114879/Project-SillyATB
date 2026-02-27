@@ -21,7 +21,7 @@
 
 ### 聚合顺序
 
-固定为：`ui -> info -> gameplay -> hotkey -> debug`
+固定为：`ui -> info -> gameplay -> hotkey -> debug -> enabledModSettings`
 
 ---
 
@@ -49,8 +49,20 @@ src/app/battle/configs/
 - `gameplay`
 - `hotkey`
 - `debug`
+- `mod`
 
 写其它分类会在解析时被判非法并跳过。
+
+---
+
+## 1.1 Mod 设置项的静态拼入
+
+Mod 设置不在运行时动态注册，而是通过 `src/mods/enabledMods.ts` 静态拼入：
+
+- `enabledMods`：控制实际启用的 Mod
+- `enabledModSettings`：把 Mod 的设置定义合并进 catalog
+
+禁用 Mod 后对应设置项会从 catalog 消失，值不会保留。
 
 ---
 
