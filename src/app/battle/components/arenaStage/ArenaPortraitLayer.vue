@@ -5,9 +5,12 @@ import type { Character } from '@/domain/battle/types'
 
 import BattleDualRingGauge from '../BattleDualRingGauge.vue'
 
+type InterruptFxTextType = 'interrupted' | 'critical' | 'evaded'
+
 interface InterruptFxViewModel {
   showText: boolean
   textKey: number
+  textType: InterruptFxTextType
 }
 
 const props = defineProps<{
@@ -29,6 +32,8 @@ const props = defineProps<{
   allyRoleLabel: string
   enemyRoleLabel: string
   interruptedText: string
+  criticalText: string
+  evadedText: string
 }>()
 
 const emit = defineEmits<{
@@ -42,6 +47,18 @@ function onRingCenterClick(role: 'ally' | 'enemy'): void {
 
 function onPortraitError(role: 'ally' | 'enemy'): void {
   emit('portrait-error', role)
+}
+
+function resolveInterruptText(textType: InterruptFxTextType): string {
+  if (textType === 'critical') {
+    return props.criticalText
+  }
+
+  if (textType === 'evaded') {
+    return props.evadedText
+  }
+
+  return props.interruptedText
 }
 </script>
 
@@ -64,7 +81,7 @@ function onPortraitError(role: 'ally' | 'enemy'): void {
           <div class="battle-view__cast-fill" :style="props.allyCastFillStyle" />
         </div>
       </div>
-      <span v-if="props.allyInterruptFx.showText" :key="`ally-text-${props.allyInterruptFx.textKey}`" class="battle-view__cast-interrupt-text">{{ props.interruptedText }}</span>
+      <span v-if="props.allyInterruptFx.showText" :key="`ally-text-${props.allyInterruptFx.textKey}`" class="battle-view__cast-interrupt-text">{{ resolveInterruptText(props.allyInterruptFx.textType) }}</span>
     </figure>
 
     <figure v-if="props.enemyPortrait" class="battle-view__portrait battle-view__portrait--enemy">
@@ -84,7 +101,7 @@ function onPortraitError(role: 'ally' | 'enemy'): void {
           <div class="battle-view__cast-fill" :style="props.enemyCastFillStyle" />
         </div>
       </div>
-      <span v-if="props.enemyInterruptFx.showText" :key="`enemy-text-${props.enemyInterruptFx.textKey}`" class="battle-view__cast-interrupt-text">{{ props.interruptedText }}</span>
+      <span v-if="props.enemyInterruptFx.showText" :key="`enemy-text-${props.enemyInterruptFx.textKey}`" class="battle-view__cast-interrupt-text">{{ resolveInterruptText(props.enemyInterruptFx.textType) }}</span>
     </figure>
   </div>
 </template>

@@ -10,6 +10,7 @@ import type {
   IssueCommandPayload,
   SkillId,
 } from '@/domain/battle/types'
+import type { BattleEngine } from '@/engine/battleEngine'
 import type { BattleSettingsValueMap } from '@/domain/settings/types'
 
 import type { CommandPanelUiConfig } from '../../configs/battleUi.config'
@@ -30,6 +31,7 @@ defineProps<{
   fieldState: BattleFieldStateViewModel | null
   allyParticipant: Character | null
   enemyParticipant: Character | null
+  engine: BattleEngine | null
   battleDistance: number
   settingsValues: BattleSettingsValueMap
   participants: Character[]
@@ -75,6 +77,7 @@ const emit = defineEmits<{
     <BattleArenaStage
       :ally-participant="allyParticipant"
       :enemy-participant="enemyParticipant"
+      :engine="engine"
       :battle-distance="battleDistance"
       :settings-values="settingsValues"
       :time-scale="timeScale"

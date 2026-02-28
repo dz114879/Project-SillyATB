@@ -55,6 +55,8 @@ export const zhCNBattle = {
     arenaPlaceholder: '战场展示区（预留）',
     modalPausedHint: '打开弹窗时战斗已自动暂停；关闭后请在左侧控制台手动继续。',
     interrupted: '打断！',
+    critical: '暴击！',
+    evaded: '闪避！',
     aria: {
       statusDetailToggle: '显示详细描述',
       ringCenterAction: '打开行动面板',

@@ -6,6 +6,7 @@ import {
 } from 'vue'
 
 import type { Character } from '@/domain/battle/types'
+import type { BattleEngine } from '@/engine/battleEngine'
 import type { BattleSettingsValueMap } from '@/domain/settings/types'
 
 import { readBooleanSetting, readStringSetting } from '../configs/battleSettingsCatalog'
@@ -33,6 +34,7 @@ import ArenaStatusTooltipPortal from './arenaStage/ArenaStatusTooltipPortal.vue'
 const props = defineProps<{
   allyParticipant: Character | null
   enemyParticipant: Character | null
+  engine: BattleEngine | null
   battleDistance: number
   settingsValues: BattleSettingsValueMap
   timeScale: number
@@ -49,6 +51,7 @@ const arenaElement = ref<HTMLElement | null>(null)
 
 const allyParticipant = toRef(props, 'allyParticipant')
 const enemyParticipant = toRef(props, 'enemyParticipant')
+const engine = toRef(props, 'engine')
 const battleDistance = toRef(props, 'battleDistance')
 const timeScale = toRef(props, 'timeScale')
 
@@ -247,6 +250,7 @@ const {
 } = useArenaInterruptFx({
   allyParticipant,
   enemyParticipant,
+  engine,
 })
 
 const shouldShowArenaPlaceholder = computed(() => {
@@ -344,6 +348,8 @@ const shouldShowArenaPlaceholder = computed(() => {
       :ally-role-label="t('role.ally')"
       :enemy-role-label="t('role.enemy')"
       :interrupted-text="t('battle.interrupted')"
+      :critical-text="t('battle.critical')"
+      :evaded-text="t('battle.evaded')"
       @ring-center-click="handleRingCenterClick"
       @portrait-error="handlePortraitError"
     />
