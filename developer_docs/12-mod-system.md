@@ -40,7 +40,7 @@
 
 - 远程下载 / 热更新
 - 沙箱隔离
-- 重做 data registry（继续使用 builtin + customData）
+- 重做 data registry（仍以 builtin + customData 为主，仅新增 mod data 的 append 扩展）
 
 ---
 
@@ -69,6 +69,8 @@
   - `createModCommandRuleEvaluator.ts`：把 command rule registry 串到命令校验
   - `createModTickSystemRunner.ts`：把 tick system registry 串到每 tick 执行
   - `createModAttackOutcomeEvaluator.ts`：把 attack outcome registry 串到 DamageApply 判定
+- `data/`
+  - `collectModDataExtensions.ts`：收集 mod data（skills/statusEffects 的 append 扩展）
 - `defaultMods.ts`
   - 默认 discovery + build load plan，并输出加载日志
 
@@ -93,21 +95,26 @@
      - `sortedMods`（最终可加载）
      - `warnings/errors`
 
-3. **创建四类 registry**
+3. **收集并注入 mod data（append-only）**
+   - 读取 `mod.data.skills/statusEffects`
+   - 严格按 `sortedMods` 顺序追加
+   - 注入发生在创建角色模板之前，确保技能/状态可被引用
+
+4. **创建四类 registry**
    - customEffectExecutor
    - commandRule
    - tickSystem
    - attackOutcomeRule
 
-4. **创建 mod runtime**
+5. **创建 mod runtime**
    - `createModRuntime({ mods, registries, appendSystemLog, logger })`
 
-5. **接线到引擎生命周期**
+6. **接线到引擎生命周期**
    - `start()` 前触发 setup
    - `stop()` 后触发 teardown
    - 额外细节：当引擎处于 `ended` 再次 start 时，会先 teardown 再 setup（避免历史注册残留）
 
-6. **接线到运行主链路**
+7. **接线到运行主链路**
    - command 校验：统一经过 mod command rule evaluator（玩家/AI/事件入口一致）
    - tick 执行：每 tick 在 `enqueueCastCompletionEvents` 后、`processEventQueue` 前运行 mod tick systems
    - DamageApply 判定：attack outcome evaluator 在伤害结算前判断暴击/闪避
@@ -167,6 +174,30 @@
 
 - 缺失依赖：error + 该 mod 排除
 - 循环依赖：error + 环内 mod 排除
+
+---
+
+### 12.5.4 Mod data 扩展（skills/statusEffects）
+
+`AtbMod.data` 支持以 **append-only** 方式追加技能与状态效果：
+
+```ts
+const mod: AtbMod = {
+  manifest: { /* ... */ },
+  data: {
+    skills: { mode: 'append', items: [/* Skill[] */] },
+    statusEffects: { mode: 'append', items: [/* StatusEffect[] */] },
+  },
+  setup() { /* ... */ },
+}
+```
+
+关键语义：
+
+- 仅允许 `mode: 'append'`，不支持 replace。
+- 合并顺序严格遵循 `sortedMods`，确保依赖/排序语义在数据层也生效。
+- 注入发生在 `createDefaultParticipants()` 之前，角色模板校验/技能查找可见 mod data。
+- 非法结构会生成 `[mod-loader]` 错误日志，并跳过该 block。
 
 ---
 

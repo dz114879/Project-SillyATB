@@ -63,6 +63,26 @@ export const customSkills = {
 - 如果 `skills.ts` / `statusEffects.ts` 设为 `replace`，内置技能/状态会被清空；角色/技能引用必须全部由你自己提供。
 - **至少 1 个 ally + 1 个 enemy**，否则会报错。
 
+### 2.4 Mod 追加数据（可选）
+
+如果你通过 Mod 追加技能/状态效果，也可以在 Mod 中填写 `data`（**只能 append**）：
+
+```ts
+const mod: AtbMod = {
+  manifest: { /* ... */ },
+  data: {
+    skills: { mode: 'append', items: [/* Skill[] */] },
+    statusEffects: { mode: 'append', items: [/* StatusEffect[] */] },
+  },
+  setup() {},
+}
+```
+
+注意事项：
+
+- 只支持追加技能/状态效果，角色仍需 `customData/allies.ts` 与 `customData/enemies.ts`。
+- Mod 数据会在引擎启动前注入，角色模板校验时会看到这些技能/状态。
+
 ---
 
 ## 3. 编辑顺序与基础写法规则

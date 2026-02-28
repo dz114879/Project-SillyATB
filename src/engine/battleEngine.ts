@@ -16,7 +16,10 @@ import type {
 } from '../domain/battle/types'
 import { clampTimeScale } from '../domain/battle/tickTiming'
 import type { BattleSettingValue } from '../domain/settings/types'
-import { createDefaultParticipants } from '../data/registry'
+import {
+  applyModDataExtensions,
+  createDefaultParticipants,
+} from '../data/registry'
 import type {
   BattleHookHandler,
   BattleHookName,
@@ -52,6 +55,9 @@ import {
 import {
   defaultModLoadPlan,
 } from '../mods/runtime/defaultMods'
+import {
+  collectModDataExtensions,
+} from '../mods/runtime/data/collectModDataExtensions'
 import { createModLogger } from '../mods/runtime/logger'
 import { createModRuntime } from '../mods/runtime/integration/createModRuntime'
 import { applyModToEngine } from '../mods/runtime/integration/applyModToEngine'
@@ -118,12 +124,22 @@ export interface CreateBattleEngineOptions {
 }
 
 export function createBattleEngine(options: CreateBattleEngineOptions = {}): BattleEngine {
-  const initialParticipants = cloneValue(options.participants ?? createDefaultParticipants())
   const initialTimeScale = clampTimeScale(options.timeScale ?? DEFAULT_TIME_SCALE)
   const random = options.random ?? Math.random
   const getSettingValue = options.getSettingValue ?? (() => undefined)
 
   const eventQueue = options.eventQueue ?? createEventQueue()
+
+  const modLoadPlan = options.mods
+    ? buildModLoadPlan({
+      discoveredMods: createDiscoveredModsFromList(options.mods, 'createBattleEngine.options.mods'),
+    })
+    : defaultModLoadPlan
+
+  const modDataExtensions = collectModDataExtensions(modLoadPlan.sortedMods)
+  applyModDataExtensions(modDataExtensions.data)
+
+  const initialParticipants = cloneValue(options.participants ?? createDefaultParticipants())
 
   const stateRuntime = createEngineStateRuntime({
     initialParticipants,
@@ -135,18 +151,22 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     appendSystemLog: stateRuntime.appendSystemLog,
   })
 
-  const modLoadPlan = options.mods
-    ? buildModLoadPlan({
-      discoveredMods: createDiscoveredModsFromList(options.mods, 'createBattleEngine.options.mods'),
-    })
-    : defaultModLoadPlan
-
   for (const warning of modLoadPlan.warnings) {
     modLogger.warn(warning)
     modLogger.system(warning)
   }
 
   for (const error of modLoadPlan.errors) {
+    modLogger.error(error)
+    modLogger.system(error)
+  }
+
+  for (const warning of modDataExtensions.warnings) {
+    modLogger.warn(warning)
+    modLogger.system(warning)
+  }
+
+  for (const error of modDataExtensions.errors) {
     modLogger.error(error)
     modLogger.system(error)
   }

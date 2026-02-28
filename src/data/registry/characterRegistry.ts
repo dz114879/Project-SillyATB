@@ -151,13 +151,35 @@ function buildCharacterTemplates(): {
   }
 }
 
-const characterTemplates = buildCharacterTemplates()
+let cachedCharacterTemplates: {
+  allies: AllyCharacterTemplate[]
+  enemies: EnemyCharacterTemplate[]
+} | null = null
+let cachedDefaultParticipants: Character[] | null = null
 
-const defaultParticipants = [
-  ...characterTemplates.allies.map((template) => createCharacterFromTemplate(template)),
-  ...characterTemplates.enemies.map((template) => createCharacterFromTemplate(template)),
-]
+function getCharacterTemplates(): {
+  allies: AllyCharacterTemplate[]
+  enemies: EnemyCharacterTemplate[]
+} {
+  if (!cachedCharacterTemplates) {
+    cachedCharacterTemplates = buildCharacterTemplates()
+  }
+
+  return cachedCharacterTemplates
+}
+
+function getDefaultParticipants(): Character[] {
+  if (!cachedDefaultParticipants) {
+    const characterTemplates = getCharacterTemplates()
+    cachedDefaultParticipants = [
+      ...characterTemplates.allies.map((template) => createCharacterFromTemplate(template)),
+      ...characterTemplates.enemies.map((template) => createCharacterFromTemplate(template)),
+    ]
+  }
+
+  return cachedDefaultParticipants
+}
 
 export function createDefaultParticipants(): Character[] {
-  return cloneValue(defaultParticipants)
+  return cloneValue(getDefaultParticipants())
 }

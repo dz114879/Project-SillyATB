@@ -21,6 +21,9 @@ interface SkillRegistryBuildResult {
   allIds: SkillId[]
 }
 
+let modSkillExtensions: Skill[] = []
+let cachedSkillRegistry: SkillRegistryBuildResult | null = null
+
 function buildBuiltinSkills(): Skill[] {
   return COMMON_SKILL_IDS.map((skillId) => {
     const skill = getCommonSkillById(skillId)
@@ -37,13 +40,17 @@ function buildSkillRegistry(): SkillRegistryBuildResult {
   const builtinSkills = buildBuiltinSkills()
   const normalizedCustomBlock = normalizeCustomDataBlock(customSkills, 'src/customData/skills.ts')
   const mergedSkills = mergeBuiltinWithCustom(builtinSkills, normalizedCustomBlock)
+  const mergedWithMods = [
+    ...mergedSkills,
+    ...cloneValue(modSkillExtensions),
+  ]
 
-  assertUniqueIds(mergedSkills, '技能库')
-  validateSkillLibrary(mergedSkills)
+  assertUniqueIds(mergedWithMods, '技能库')
+  validateSkillLibrary(mergedWithMods)
 
   const library: Record<SkillId, Skill> = {}
 
-  for (const skill of mergedSkills) {
+  for (const skill of mergedWithMods) {
     library[skill.id] = cloneValue(skill)
   }
 
@@ -53,15 +60,26 @@ function buildSkillRegistry(): SkillRegistryBuildResult {
   }
 }
 
-const skillRegistry = buildSkillRegistry()
+function getSkillRegistry(): SkillRegistryBuildResult {
+  if (!cachedSkillRegistry) {
+    cachedSkillRegistry = buildSkillRegistry()
+  }
+
+  return cachedSkillRegistry
+}
+
+export function setModSkillExtensions(skills: Skill[]): void {
+  modSkillExtensions = cloneValue(skills)
+  cachedSkillRegistry = null
+}
 
 export function getSkillById(skillId: SkillId): Skill | null {
-  const skill = skillRegistry.library[skillId]
+  const skill = getSkillRegistry().library[skillId]
   return skill ? cloneValue(skill) : null
 }
 
 export function getAllSkillIds(): SkillId[] {
-  return [...skillRegistry.allIds]
+  return [...getSkillRegistry().allIds]
 }
 
 export function createSkillLoadout(skillIds: SkillId[]): Skill[] {
