@@ -8,7 +8,7 @@ import type {
 
 export interface SkillRegistryApi {
   getSkillById: (skillId: SkillId) => Skill | null
-  createSkillLoadout: (skillIds: SkillId[]) => Skill[]
+  createSkillLoadout: (skillIds: SkillId[], sourceLabel?: string) => Skill[]
   getAllSkillIds: () => SkillId[]
 }
 

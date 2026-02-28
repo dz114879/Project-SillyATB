@@ -9,9 +9,16 @@ import {
   DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
   executeDemoApplyFieldState,
 } from './executors/applyFieldState'
+import { demoCustomEffectSkills } from './data/skills'
 
 const demoCustomEffectMod: AtbMod = {
   manifest: demoCustomEffectManifest,
+  data: {
+    skills: {
+      mode: 'append',
+      items: demoCustomEffectSkills,
+    },
+  },
   setup(context) {
     context.registerCustomEffectExecutor(
       DEMO_BOOST_ACTION_GAUGE_EXECUTOR_ID,

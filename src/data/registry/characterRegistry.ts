@@ -42,12 +42,6 @@ function createDefaultCharacterAssets(characterId: number): CharacterAssets {
 function validateTemplateSkills(template: CharacterTemplateBase): void {
   assertUniqueStrings(template.skillIds, `角色 ${template.id} 的 skillIds`)
 
-  for (const skillId of template.skillIds) {
-    if (!getSkillById(skillId)) {
-      throw new Error(`[registry] 角色 ${template.id} 引用了不存在的技能: ${skillId}`)
-    }
-  }
-
   if (!template.entryAutoCastSkillIds) {
     return
   }
@@ -56,7 +50,7 @@ function validateTemplateSkills(template: CharacterTemplateBase): void {
 
   for (const skillId of template.entryAutoCastSkillIds) {
     if (!getSkillById(skillId)) {
-      throw new Error(`[registry] 角色 ${template.id} 的 entryAutoCastSkillIds 引用了不存在的技能: ${skillId}`)
+      console.warn(`[registry] 角色 ${template.id} 的 entryAutoCastSkillIds 引用了不存在的技能: ${skillId}。`)
     }
   }
 }
@@ -95,7 +89,7 @@ function createCharacterFromTemplate(template: CharacterTemplateBase): Character
     isInvincible: false,
     cooldownMap: {},
     recoveryRemainingTick: 0,
-    skillList: createSkillLoadout(template.skillIds as SkillId[]),
+    skillList: createSkillLoadout(template.skillIds as SkillId[], `角色 ${template.id}`),
     entryAutoCastSkillIds: [...(template.entryAutoCastSkillIds ?? [])],
     currentCommand: null,
     castSessionId: null,

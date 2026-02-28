@@ -82,23 +82,28 @@ export function getAllSkillIds(): SkillId[] {
   return [...getSkillRegistry().allIds]
 }
 
-export function createSkillLoadout(skillIds: SkillId[]): Skill[] {
+export function createSkillLoadout(skillIds: SkillId[], sourceLabel = '角色'): Skill[] {
   const loadout: Skill[] = []
   const seen = new Set<SkillId>()
 
   for (const skillId of skillIds) {
     if (seen.has(skillId)) {
-      throw new Error(`角色技能配置存在重复 skillId: ${skillId}`)
+      throw new Error(`[registry] ${sourceLabel} 的技能配置存在重复 skillId: ${skillId}`)
     }
 
     const skill = getSkillById(skillId)
 
     if (!skill) {
-      throw new Error(`未找到技能定义: ${skillId}`)
+      console.warn(`[registry] ${sourceLabel} 引用了不存在的技能: ${skillId}，已忽略。`)
+      continue
     }
 
     loadout.push(skill)
     seen.add(skillId)
+  }
+
+  if (loadout.length === 0) {
+    throw new Error(`[registry] ${sourceLabel} 的技能列表为空，无法创建角色。`)
   }
 
   return loadout

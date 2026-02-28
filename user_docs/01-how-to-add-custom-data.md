@@ -82,6 +82,7 @@ const mod: AtbMod = {
 
 - 只支持追加技能/状态效果，角色仍需 `customData/allies.ts` 与 `customData/enemies.ts`。
 - Mod 数据会在引擎启动前注入，角色模板校验时会看到这些技能/状态。
+- 如果角色引用了 Mod 技能但 Mod 被关闭，该技能会被忽略并在控制台警告；若角色最终技能列表为空则仍会报错。
 
 ---
 
