@@ -34,6 +34,12 @@ Mod System v1 是**本地构建期能力**：
 6. 运行 `npm run type-check`
 7. 启动 `npm run dev`，观察控制台与系统日志中的 `[mod-loader]` / `[mod-runtime]` / `[mods]`
 
+补充说明（启用与设置注入）：
+
+- `enabledMods` 是 **显式白名单**，只有加入列表的 mod 才会被引擎加载。
+- `enabledModSettings` 会被合并进设置目录（`battleSettings.catalog.ts`），用于在 UI 中展示 mod 设置项。
+- 从 `enabledMods` 移除 mod 后，对应设置不会继续保留。
+
 最小模板：
 
 ```ts

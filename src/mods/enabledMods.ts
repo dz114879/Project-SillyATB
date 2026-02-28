@@ -3,12 +3,20 @@ import type { AtbMod } from './runtime/types'
 
 import dodgeAndCritMod from './dodgeAndCrit'
 import { dodgeAndCritSettings } from './dodgeAndCrit/settings'
+import demoCommandRuleMod from './examples/demo-command-rule'
+import demoCustomEffectMod from './examples/demo-custom-effect'
+import demoEmptyLifecycleMod from './examples/demo-empty-lifecycle'
+import demoTickSystemMod from './examples/demo-tick-system'
 
 export const enabledMods: AtbMod[] = [
   // 在这里导入并添加需要启用的 mod。
   // 例：import dodgeAndCrit from './dodgeAndCrit'
   // 然后把 dodgeAndCrit 填入数组。
   dodgeAndCritMod,
+  demoCommandRuleMod,
+  demoCustomEffectMod,
+  demoEmptyLifecycleMod,
+  demoTickSystemMod,
 ]
 
 export const enabledModSettings: BattleSettingDefinition[] = [

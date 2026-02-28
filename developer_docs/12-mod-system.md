@@ -81,6 +81,10 @@
 1. **拿到 Mod 输入**
    - 默认：`defaultModLoadPlan`
    - 可注入：`CreateBattleEngineOptions.mods`
+   - **本项目入口**：`src/app/battle/composables/useBattleEngineLifecycle.ts`
+     - 通过 `src/mods/enabledMods.ts` 的 `enabledMods` 显式传入 `createBattleEngine({ mods })`
+     - 这是实际启用白名单：未加入 `enabledMods` 的 mod 即使被 discover 也不会被加载
+     - 同文件的 `enabledModSettings` 会在 `battleSettings.catalog.ts` 合并进设置目录
 
 2. **构建 Load Plan**（`buildModLoadPlan`）
    - 产出：
