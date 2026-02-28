@@ -1,8 +1,8 @@
 import type { BattleSettingDefinition } from '@/domain/settings/types'
 import type { AtbMod } from './runtime/types'
 
-import dodgeAndCritMod from './dodgeAndCrit'
-import { dodgeAndCritSettings } from './dodgeAndCrit/settings'
+import dodgeAndCritMod from './builtInMods/dodgeAndCrit'
+import { dodgeAndCritSettings } from './builtInMods/dodgeAndCrit/settings'
 import demoCommandRuleMod from './examples/demo-command-rule'
 import demoCustomEffectMod from './examples/demo-custom-effect'
 import demoEmptyLifecycleMod from './examples/demo-empty-lifecycle'
