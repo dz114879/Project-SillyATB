@@ -3,15 +3,17 @@ import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import UiButton from '@/components/ui/UiButton.vue'
-import UiSelect, { type UiSelectOption } from '@/components/ui/UiSelect.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import { getAllStatusEffectIds, getStatusEffectById } from '@/data/registry'
 import type {
   DebugApplyStatusResult,
-  Character,
   StatusEffect,
 } from '@/domain/battle/types'
 import { useBattleStore } from '@/store/battleStore'
 
+import { useDebugParticipantSelector } from '../composables/debugPanels/useDebugParticipantSelector'
+import { useDebugResultFeedback } from '../composables/debugPanels/useDebugResultFeedback'
+import { clampDuration, clampStacks } from '../composables/debugPanels/valueNormalizers'
 import { useI18n } from '../useI18n'
 
 type Step = 'select' | 'apply'
@@ -105,30 +107,21 @@ const maxStacks = computed(() => {
 
 const showStacksField = computed(() => maxStacks.value > 1)
 
-const participantOptions = computed<UiSelectOption[]>(() => {
-  return participants.value.map((participant: Character) => ({
-    value: participant.id,
-    label: `${participant.name} (#${participant.id}) · ${t(`role.${participant.role}`)}`,
-  }))
+const {
+  participantOptions,
+  selectedParticipantLabel,
+  ensureSelectedParticipant,
+  updateSelectedParticipantFromModelValue,
+} = useDebugParticipantSelector({
+  participants,
+  selectedParticipantId,
+  t,
 })
 
-const selectedParticipantLabel = computed(() => {
-  const targetOption = participantOptions.value.find((option) => option.value === selectedParticipantId.value)
-  return targetOption?.label ?? t('common.none')
+const { resultClassName } = useDebugResultFeedback({
+  result: applyResult,
+  resultClassBaseName: 'battle-debug-status-applier__result',
 })
-
-function ensureSelectedParticipant(): void {
-  if (selectedParticipantId.value !== null) {
-    return
-  }
-
-  const fallbackParticipantId = participantOptions.value[0]?.value
-
-  selectedParticipantId.value =
-    typeof fallbackParticipantId === 'number'
-      ? fallbackParticipantId
-      : null
-}
 
 const resultMessage = computed(() => {
   if (!applyResult.value) {
@@ -164,35 +157,9 @@ const resultMessage = computed(() => {
   }
 })
 
-const resultClassName = computed(() => {
-  if (!applyResult.value) {
-    return ''
-  }
-
-  return applyResult.value.success
-    ? 'battle-debug-status-applier__result--success'
-    : 'battle-debug-status-applier__result--error'
-})
-
-function clampDuration(value: number): number {
-  if (!Number.isFinite(value)) {
-    return 1
-  }
-
-  return Math.min(9999, Math.max(1, Math.floor(value)))
-}
-
-function clampStacks(value: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return 1
-  }
-
-  return Math.min(max, Math.max(1, Math.floor(value)))
-}
-
 function resetApplyStepInputs(): void {
   if (selectedTemplate.value) {
-    durationInput.value = clampDuration(selectedTemplate.value.duration)
+    durationInput.value = clampDuration(selectedTemplate.value.duration, { min: 1, max: 9999, fallback: 1 })
   } else {
     durationInput.value = 1
   }
@@ -218,9 +185,7 @@ function handleStatusCardClick(statusId: string): void {
 }
 
 function handleParticipantChange(nextValue: string | number | boolean | null): void {
-  if (typeof nextValue === 'number') {
-    selectedParticipantId.value = nextValue
-  }
+  updateSelectedParticipantFromModelValue(nextValue)
 }
 
 function backToSelectStep(): void {
@@ -234,10 +199,10 @@ function applyDebugStatus(): void {
     return
   }
 
-  durationInput.value = clampDuration(durationInput.value)
+  durationInput.value = clampDuration(durationInput.value, { min: 1, max: 9999, fallback: 1 })
 
   if (showStacksField.value) {
-    stacksInput.value = clampStacks(stacksInput.value, maxStacks.value)
+    stacksInput.value = clampStacks(stacksInput.value, maxStacks.value, { min: 1, fallback: 1 })
   }
 
   if (selectedParticipantId.value === null) {
@@ -372,36 +337,7 @@ function applyDebugStatus(): void {
 </template>
 
 <style scoped>
-.battle-debug-status-applier {
-  min-height: 0;
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.battle-debug-status-applier__header {
-  padding: 14px 14px 10px;
-  border-bottom: 1px solid var(--atb-border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.battle-debug-status-applier__header-copy {
-  display: grid;
-  gap: 4px;
-}
-
-.battle-debug-status-applier__header-copy h3 {
-  margin: 0;
-}
-
-.battle-debug-status-applier__header-copy p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--atb-text-muted);
-}
+@import '@/app/battle/styles/battleDebugPanel.shared.css';
 
 .battle-debug-status-applier__step {
   min-height: 0;
@@ -537,39 +473,5 @@ function applyDebugStatus(): void {
 .battle-debug-status-applier__hint,
 .battle-debug-status-applier__duration-type {
   color: var(--atb-text-muted);
-}
-
-.battle-debug-status-applier__field {
-  display: grid;
-  gap: 4px;
-}
-
-.battle-debug-status-applier__field span {
-  font-size: 12px;
-  color: var(--atb-text-muted);
-}
-
-.battle-debug-status-applier__field input {
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: var(--atb-select-radius);
-  border: 1px solid var(--atb-select-border);
-  background: var(--atb-select-bg);
-  color: var(--atb-select-color);
-  font-size: var(--atb-font-size);
-}
-
-.battle-debug-status-applier__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.battle-debug-status-applier__result--success {
-  color: #5fbf8f;
-}
-
-.battle-debug-status-applier__result--error {
-  color: #e48787;
 }
 </style>

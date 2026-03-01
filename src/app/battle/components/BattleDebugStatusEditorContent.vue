@@ -3,15 +3,17 @@ import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import UiButton from '@/components/ui/UiButton.vue'
-import UiSelect, { type UiSelectOption } from '@/components/ui/UiSelect.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import type {
-  Character,
   DebugEditParticipantStatusResult,
   DebugQueryParticipantStatusesResult,
   DebugStatusEditorEntry,
 } from '@/domain/battle/types'
 import { useBattleStore } from '@/store/battleStore'
 
+import { useDebugParticipantSelector } from '../composables/debugPanels/useDebugParticipantSelector'
+import { useDebugResultFeedback } from '../composables/debugPanels/useDebugResultFeedback'
+import { clampDuration, clampStacks } from '../composables/debugPanels/valueNormalizers'
 import { useI18n } from '../useI18n'
 
 type Step = 'selectParticipant' | 'editStatus'
@@ -33,16 +35,20 @@ const stacksInput = ref(1)
 const queryResult = ref<DebugQueryParticipantStatusesResult | null>(null)
 const editResult = ref<DebugEditParticipantStatusResult | null>(null)
 
-const participantOptions = computed<UiSelectOption[]>(() => {
-  return participants.value.map((participant: Character) => ({
-    value: participant.id,
-    label: `${participant.name} (#${participant.id}) · ${t(`role.${participant.role}`)}`,
-  }))
+const {
+  participantOptions,
+  selectedParticipantLabel,
+  ensureSelectedParticipant,
+  updateSelectedParticipantFromModelValue,
+} = useDebugParticipantSelector({
+  participants,
+  selectedParticipantId,
+  t,
 })
 
-const selectedParticipantLabel = computed(() => {
-  const option = participantOptions.value.find((item) => item.value === selectedParticipantId.value)
-  return option?.label ?? t('common.none')
+const { resultClassName } = useDebugResultFeedback({
+  result: editResult,
+  resultClassBaseName: 'battle-debug-status-editor__result',
 })
 
 const availableStatuses = computed<DebugStatusEditorEntry[]>(() => {
@@ -120,29 +126,6 @@ const resultMessage = computed(() => {
   }
 })
 
-const resultClassName = computed(() => {
-  if (!editResult.value) {
-    return ''
-  }
-
-  return editResult.value.success
-    ? 'battle-debug-status-editor__result--success'
-    : 'battle-debug-status-editor__result--error'
-})
-
-function ensureSelectedParticipant(): void {
-  if (selectedParticipantId.value !== null) {
-    const exists = participantOptions.value.some((option) => option.value === selectedParticipantId.value)
-
-    if (exists) {
-      return
-    }
-  }
-
-  const fallbackParticipantId = participantOptions.value[0]?.value
-  selectedParticipantId.value = typeof fallbackParticipantId === 'number' ? fallbackParticipantId : null
-}
-
 watch(
   participantOptions,
   () => {
@@ -158,38 +141,20 @@ watch(
       return
     }
 
-    durationInput.value = clampDuration(nextStatus.duration)
-    stacksInput.value = clampStacks(nextStatus.stacks, nextStatus.maxStacks)
+    durationInput.value = clampDuration(nextStatus.duration, { min: 0, max: 9999, fallback: 0 })
+    stacksInput.value = clampStacks(nextStatus.stacks, nextStatus.maxStacks, { min: 1, fallback: 1 })
   },
   { immediate: true },
 )
-
-function clampDuration(rawValue: number): number {
-  if (!Number.isFinite(rawValue)) {
-    return 0
-  }
-
-  return Math.min(9999, Math.max(0, Math.floor(rawValue)))
-}
-
-function clampStacks(rawValue: number, max: number): number {
-  if (!Number.isFinite(rawValue)) {
-    return 1
-  }
-
-  return Math.min(max, Math.max(1, Math.floor(rawValue)))
-}
 
 function handleClose(): void {
   emit('close')
 }
 
 function handleParticipantChange(nextValue: string | number | boolean | null): void {
-  if (typeof nextValue !== 'number') {
+  if (!updateSelectedParticipantFromModelValue(nextValue)) {
     return
   }
-
-  selectedParticipantId.value = nextValue
 
   if (step.value === 'editStatus') {
     editResult.value = null
@@ -252,10 +217,10 @@ function applyEdit(duration: number): void {
     return
   }
 
-  durationInput.value = clampDuration(duration)
+  durationInput.value = clampDuration(duration, { min: 0, max: 9999, fallback: 0 })
 
   if (showStacksField.value) {
-    stacksInput.value = clampStacks(stacksInput.value, maxStacks.value)
+    stacksInput.value = clampStacks(stacksInput.value, maxStacks.value, { min: 1, fallback: 1 })
   }
 
   editResult.value = battleStore.editDebugParticipantStatus({
@@ -419,36 +384,7 @@ function handleEndNow(): void {
 </template>
 
 <style scoped>
-.battle-debug-status-editor {
-  min-height: 0;
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.battle-debug-status-editor__header {
-  padding: 14px 14px 10px;
-  border-bottom: 1px solid var(--atb-border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.battle-debug-status-editor__header-copy {
-  display: grid;
-  gap: 4px;
-}
-
-.battle-debug-status-editor__header-copy h3 {
-  margin: 0;
-}
-
-.battle-debug-status-editor__header-copy p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--atb-text-muted);
-}
+@import '@/app/battle/styles/battleDebugPanel.shared.css';
 
 .battle-debug-status-editor__step {
   min-height: 0;
@@ -477,26 +413,6 @@ function handleEndNow(): void {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.battle-debug-status-editor__field {
-  display: grid;
-  gap: 4px;
-}
-
-.battle-debug-status-editor__field span {
-  font-size: 12px;
-  color: var(--atb-text-muted);
-}
-
-.battle-debug-status-editor__field input {
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: var(--atb-select-radius);
-  border: 1px solid var(--atb-select-border);
-  background: var(--atb-select-bg);
-  color: var(--atb-select-color);
-  font-size: var(--atb-font-size);
 }
 
 .battle-debug-status-editor__hint {
@@ -564,12 +480,6 @@ function handleEndNow(): void {
   align-content: start;
 }
 
-.battle-debug-status-editor__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .battle-debug-status-editor__empty {
   margin: 0;
   min-height: 120px;
@@ -583,13 +493,5 @@ function handleEndNow(): void {
 .battle-debug-status-editor__result {
   margin: 0;
   font-size: 12px;
-}
-
-.battle-debug-status-editor__result--success {
-  color: #5fbf8f;
-}
-
-.battle-debug-status-editor__result--error {
-  color: #e48787;
 }
 </style>

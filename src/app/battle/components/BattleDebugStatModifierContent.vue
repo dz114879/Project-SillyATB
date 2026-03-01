@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import UiButton from '@/components/ui/UiButton.vue'
-import UiSelect, { type UiSelectOption } from '@/components/ui/UiSelect.vue'
+import UiSelect from '@/components/ui/UiSelect.vue'
 import type {
   Character,
   CharacterBaseStatKey,
@@ -12,6 +12,8 @@ import type {
 } from '@/domain/battle/types'
 import { useBattleStore } from '@/store/battleStore'
 
+import { useDebugParticipantSelector } from '../composables/debugPanels/useDebugParticipantSelector'
+import { useDebugResultFeedback } from '../composables/debugPanels/useDebugResultFeedback'
 import { useI18n } from '../useI18n'
 
 type Step = 'selectParticipant' | 'editStats'
@@ -137,11 +139,20 @@ const selectedParticipantId = ref<number | null>(null)
 const result = ref<DebugModifyParticipantStatsResult | null>(null)
 const formValues = ref<Partial<Record<DebugParticipantStatField, number>>>({})
 
-const participantOptions = computed<UiSelectOption[]>(() => {
-  return participants.value.map((participant: Character) => ({
-    value: participant.id,
-    label: `${participant.name} (#${participant.id}) · ${t(`role.${participant.role}`)}`,
-  }))
+const {
+  participantOptions,
+  selectedParticipantLabel,
+  ensureSelectedParticipant,
+  updateSelectedParticipantFromModelValue,
+} = useDebugParticipantSelector({
+  participants,
+  selectedParticipantId,
+  t,
+})
+
+const { resultClassName } = useDebugResultFeedback({
+  result,
+  resultClassBaseName: 'battle-debug-stat-modifier__result',
 })
 
 const selectedParticipant = computed<Character | null>(() => {
@@ -152,23 +163,8 @@ const selectedParticipant = computed<Character | null>(() => {
   return participants.value.find((participant) => participant.id === selectedParticipantId.value) ?? null
 })
 
-const selectedParticipantLabel = computed(() => {
-  const option = participantOptions.value.find((item) => item.value === selectedParticipantId.value)
-  return option?.label ?? t('common.none')
-})
-
 const runtimeFieldConfigs = computed(() => STAT_FIELD_CONFIGS.filter((config) => config.group === 'runtime'))
 const baseStatFieldConfigs = computed(() => STAT_FIELD_CONFIGS.filter((config) => config.group === 'baseStats'))
-
-const resultClassName = computed(() => {
-  if (!result.value) {
-    return ''
-  }
-
-  return result.value.success
-    ? 'battle-debug-stat-modifier__result--success'
-    : 'battle-debug-stat-modifier__result--error'
-})
 
 const resultMessage = computed(() => {
   if (!result.value) {
@@ -223,19 +219,6 @@ const appliedSummary = computed(() => {
     .join('；')
 })
 
-function ensureSelectedParticipant(): void {
-  if (selectedParticipantId.value !== null) {
-    const exists = participantOptions.value.some((option) => option.value === selectedParticipantId.value)
-
-    if (exists) {
-      return
-    }
-  }
-
-  const fallbackParticipantId = participantOptions.value[0]?.value
-  selectedParticipantId.value = typeof fallbackParticipantId === 'number' ? fallbackParticipantId : null
-}
-
 watch(
   participantOptions,
   () => {
@@ -283,12 +266,9 @@ function handleClose(): void {
 }
 
 function handleParticipantChange(nextValue: string | number | boolean | null): void {
-  if (typeof nextValue !== 'number') {
+  if (!updateSelectedParticipantFromModelValue(nextValue)) {
     return
   }
-
-  selectedParticipantId.value = nextValue
-
   if (step.value === 'editStats' && selectedParticipant.value) {
     syncFormFromParticipant(selectedParticipant.value)
   }
@@ -473,36 +453,7 @@ function handleApply(): void {
 </template>
 
 <style scoped>
-.battle-debug-stat-modifier {
-  min-height: 0;
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.battle-debug-stat-modifier__header {
-  padding: 14px 14px 10px;
-  border-bottom: 1px solid var(--atb-border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.battle-debug-stat-modifier__header-copy {
-  display: grid;
-  gap: 4px;
-}
-
-.battle-debug-stat-modifier__header-copy h3 {
-  margin: 0;
-}
-
-.battle-debug-stat-modifier__header-copy p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--atb-text-muted);
-}
+@import '@/app/battle/styles/battleDebugPanel.shared.css';
 
 .battle-debug-stat-modifier__step {
   min-height: 0;
@@ -541,32 +492,6 @@ function handleApply(): void {
   gap: 8px;
 }
 
-.battle-debug-stat-modifier__field {
-  display: grid;
-  gap: 4px;
-}
-
-.battle-debug-stat-modifier__field span {
-  font-size: 12px;
-  color: var(--atb-text-muted);
-}
-
-.battle-debug-stat-modifier__field input {
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: var(--atb-select-radius);
-  border: 1px solid var(--atb-select-border);
-  background: var(--atb-select-bg);
-  color: var(--atb-select-color);
-  font-size: var(--atb-font-size);
-}
-
-.battle-debug-stat-modifier__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .battle-debug-stat-modifier__hint,
 .battle-debug-stat-modifier__result {
   margin: 0;
@@ -575,13 +500,5 @@ function handleApply(): void {
 
 .battle-debug-stat-modifier__hint {
   color: var(--atb-text-muted);
-}
-
-.battle-debug-stat-modifier__result--success {
-  color: #5fbf8f;
-}
-
-.battle-debug-stat-modifier__result--error {
-  color: #e48787;
 }
 </style>
