@@ -15,6 +15,8 @@ export const BATTLE_HOOK_NAMES = [
   'onStatusExpired',
   'onAllyActionGaugeFull',
   'onEnemyActionGaugeFull',
+  'onBattleStart',
+  'onBattleEnd',
 ] as const
 
 export type BattleHookName = (typeof BATTLE_HOOK_NAMES)[number]
@@ -51,6 +53,8 @@ function createEmptyHookMap(): Record<BattleHookName, Set<BattleHookHandler>> {
     onStatusExpired: new Set<BattleHookHandler>(),
     onAllyActionGaugeFull: new Set<BattleHookHandler>(),
     onEnemyActionGaugeFull: new Set<BattleHookHandler>(),
+    onBattleStart: new Set<BattleHookHandler>(),
+    onBattleEnd: new Set<BattleHookHandler>(),
   }
 }
 

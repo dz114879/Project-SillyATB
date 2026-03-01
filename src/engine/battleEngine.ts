@@ -311,6 +311,8 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
         enemyAiRuntime: runtimeAssembler.enemyAiRuntime,
       })
     },
+    emitHook: runtimeAssembler.emitHook,
+    createEvent: stateRuntime.createEvent,
   })
 
   const modLifecycleIntegration = applyModToEngine(modRuntime)

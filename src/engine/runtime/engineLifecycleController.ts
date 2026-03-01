@@ -1,8 +1,18 @@
 import type {
+  BattleEvent,
   BattleState,
 } from '../../domain/battle/types'
+import type { BattleHookName } from '../hooks/hookBus'
 import { resolveBattleOutcome } from '../systems/battleResultSystem'
 import type { TickScheduler } from '../tickScheduler'
+
+type CreateEvent = (
+  type: BattleEvent['type'],
+  actorId: number,
+  targetIds: number[],
+  skillId?: string,
+  payload?: Record<string, unknown>,
+) => BattleEvent
 
 interface CreateEngineLifecycleControllerOptions {
   getState: () => BattleState
@@ -13,6 +23,8 @@ interface CreateEngineLifecycleControllerOptions {
   runBattleStep: () => void
   runEntryAutoCastStartup: (resolveBattleResult: () => void) => void
   runInitialEnemyDistanceSync: () => void
+  emitHook: (hookName: BattleHookName, event: BattleEvent, metadata?: Record<string, unknown>) => void
+  createEvent: CreateEvent
 }
 
 export interface EngineLifecycleController {
@@ -24,6 +36,46 @@ export interface EngineLifecycleController {
 }
 
 export function createEngineLifecycleController(options: CreateEngineLifecycleControllerOptions): EngineLifecycleController {
+  let battleEndHookEmitted = false
+
+  const resolveLifecycleActorId = (state: BattleState): number => {
+    return state.participants[0]?.id ?? -1
+  }
+
+  const emitLifecycleHook = (
+    hookName: BattleHookName,
+    eventType: BattleEvent['type'],
+    metadata?: Record<string, unknown>,
+  ) => {
+    const state = options.getState()
+    const event = options.createEvent(
+      eventType,
+      resolveLifecycleActorId(state),
+      state.participants.map((participant) => participant.id),
+      undefined,
+      metadata,
+    )
+
+    options.emitHook(hookName, event, metadata)
+  }
+
+  const emitBattleEndHookOnce = (reason: string) => {
+    if (battleEndHookEmitted) {
+      return
+    }
+
+    battleEndHookEmitted = true
+
+    const state = options.getState()
+
+    emitLifecycleHook('onBattleEnd', 'BattleEnd', {
+      reason,
+      battleConclusion: state.battleConclusion,
+      winnerId: state.winnerId,
+      battleConclusionActorId: state.battleConclusionActorId,
+    })
+  }
+
   const resolveBattleResult = () => {
     const state = options.getState()
 
@@ -36,6 +88,7 @@ export function createEngineLifecycleController(options: CreateEngineLifecycleCo
       state.phase = 'ended'
       state.winnerId = null
       options.appendSystemLog('战斗结束：脱离成功，按特殊结局收场。')
+      emitBattleEndHookOnce('escape')
       return
     }
 
@@ -53,6 +106,7 @@ export function createEngineLifecycleController(options: CreateEngineLifecycleCo
       state.battleConclusion = 'draw'
       state.battleConclusionActorId = null
       options.appendSystemLog('战斗结束：双方同时退场，平局。')
+      emitBattleEndHookOnce('draw')
       return
     }
 
@@ -61,6 +115,7 @@ export function createEngineLifecycleController(options: CreateEngineLifecycleCo
       state.battleConclusion = 'victory'
       state.battleConclusionActorId = outcome.winner.id
       options.appendSystemLog(`战斗结束：${outcome.winner.name} 获胜。`)
+      emitBattleEndHookOnce('victory')
       return
     }
 
@@ -68,6 +123,7 @@ export function createEngineLifecycleController(options: CreateEngineLifecycleCo
     state.battleConclusion = 'draw'
     state.battleConclusionActorId = null
     options.appendSystemLog('战斗结束：未能判定胜者。')
+    emitBattleEndHookOnce('draw')
   }
 
   return {
@@ -88,6 +144,12 @@ export function createEngineLifecycleController(options: CreateEngineLifecycleCo
       nextState.battleConclusion = 'none'
       nextState.battleConclusionActorId = null
       options.appendSystemLog('战斗开始。')
+      battleEndHookEmitted = false
+
+      emitLifecycleHook('onBattleStart', 'BattleStart', {
+        battleConclusion: nextState.battleConclusion,
+        winnerId: nextState.winnerId,
+      })
 
       options.runEntryAutoCastStartup(resolveBattleResult)
 
@@ -114,6 +176,7 @@ export function createEngineLifecycleController(options: CreateEngineLifecycleCo
       state.battleConclusionActorId = null
 
       options.appendSystemLog('战斗停止。')
+      emitBattleEndHookOnce('stopped')
       options.emitSnapshot()
     },
     pause() {

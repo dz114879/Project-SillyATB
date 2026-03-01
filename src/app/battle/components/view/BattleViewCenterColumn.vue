@@ -81,6 +81,8 @@ const emit = defineEmits<{
       :battle-distance="battleDistance"
       :settings-values="settingsValues"
       :time-scale="timeScale"
+      :phase="phase"
+      :is-paused="isPaused"
       @ring-center-click="emit('ring-center-click', $event)"
       @avatar-click="emit('avatar-click', $event)"
     />

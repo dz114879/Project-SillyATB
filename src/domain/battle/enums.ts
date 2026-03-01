@@ -63,5 +63,7 @@ export const BATTLE_EVENT_TYPES = [
   'ProjectileSpawn',
   'ProjectileHit',
   'ActionGaugeFull',
+  'BattleStart',
+  'BattleEnd',
 ] as const
 export type BattleEventType = (typeof BATTLE_EVENT_TYPES)[number]

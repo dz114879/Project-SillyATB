@@ -12,6 +12,8 @@ import { dodgeAndCritSettings } from './builtInMods/dodgeAndCrit/settings'
 import fieldEffectMod from './builtInMods/fieldEffect'
 import { fieldEffectSettings } from './builtInMods/fieldEffect/settings'
 import demoCommandRuleMod from './examples/demo-command-rule'
+import dialogueBubbleMod from './builtInMods/dialogueBubble'
+import { dialogueBubbleSettings } from './builtInMods/dialogueBubble/settings'
 import demoCustomEffectMod from './examples/demo-custom-effect'
 import demoEmptyLifecycleMod from './examples/demo-empty-lifecycle'
 import demoTickSystemMod from './examples/demo-tick-system'
@@ -28,6 +30,9 @@ const modEntries: EnabledModEntry[] = [
 
   // built-in：命中/闪避/暴击规则示例
   { enabled: true, mod: dodgeAndCritMod, settings: dodgeAndCritSettings },
+
+  // built-in：动态台词气泡
+  { enabled: true, mod: dialogueBubbleMod, settings: dialogueBubbleSettings },
 
   // example：command rule 教学示例
   { enabled: true, mod: demoCommandRuleMod },

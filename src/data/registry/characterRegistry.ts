@@ -98,6 +98,7 @@ function createCharacterFromTemplate(template: CharacterTemplateBase): Character
     skillList: createSkillLoadout(template.skillIds as SkillId[], `角色 ${template.id}`),
     entryAutoCastSkillIds: [...(template.entryAutoCastSkillIds ?? [])],
     currentCommand: null,
+    dialogueBubble: template.dialogueBubble ? cloneValue(template.dialogueBubble) : undefined,
     castSessionId: null,
     statusEffects: [],
     ai: normalizedAi,

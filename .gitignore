@@ -48,6 +48,7 @@ __screenshots__/
 
 # Vibe Coding
 .limcode/
+ST_docs/
 
 # Env files
 .env

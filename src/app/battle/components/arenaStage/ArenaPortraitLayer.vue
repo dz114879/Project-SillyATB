@@ -4,6 +4,9 @@ import type { CSSProperties } from 'vue'
 import type { Character } from '@/domain/battle/types'
 
 import BattleDualRingGauge from '../BattleDualRingGauge.vue'
+import ArenaDialogueBubbles from './ArenaDialogueBubbles.vue'
+import type { ArenaDialogueBubbleViewModel } from '../../composables/arenaStage/dialogueBubble/types'
+
 
 type InterruptFxTextType = 'interrupted' | 'critical' | 'evaded'
 
@@ -34,6 +37,8 @@ const props = defineProps<{
   interruptedText: string
   criticalText: string
   evadedText: string
+  allyBubbleVm: ArenaDialogueBubbleViewModel
+  enemyBubbleVm: ArenaDialogueBubbleViewModel
 }>()
 
 const emit = defineEmits<{
@@ -64,6 +69,10 @@ function resolveInterruptText(textType: InterruptFxTextType): string {
 
 <template>
   <div class="battle-view__portrait-layer">
+    <ArenaDialogueBubbles
+      :ally-bubble-vm="props.allyBubbleVm"
+      :enemy-bubble-vm="props.enemyBubbleVm"
+    />
     <figure v-if="props.allyPortrait" class="battle-view__portrait battle-view__portrait--ally">
       <img :src="props.allyPortrait" :alt="props.allyParticipant?.name ?? props.allyRoleLabel" @error="onPortraitError('ally')">
       <BattleDualRingGauge
