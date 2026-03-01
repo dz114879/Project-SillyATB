@@ -395,17 +395,17 @@ context.registerAttackOutcomeRule('demo.hit-agi', ({ attacker, target, forceHit 
 { replaced: boolean; previous: FieldState | null }
 ```
 
-建议 payload 结构：
+建议 payload 结构（优先使用 `effectId`，名称/图标/描述从 registry 读取）：
 
 ```ts
 payload: {
-  fieldId: 'emerald_domain',
-  fieldName: '翡翠领域',
-  iconId: 'emerald_domain',
+  effectId: 'emerald_domain',
   durationType: 'tick', // 或 'infinite'
   remaining: 4,
 }
 ```
+
+> 兼容提示：旧字段 `fieldId/fieldName/iconId` 仍能被识别，但会逐步迁移为 `effectId`。
 
 图标资源建议：
 

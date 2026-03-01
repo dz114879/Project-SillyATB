@@ -1,9 +1,11 @@
 import { matchTagsByRule } from '../../domain/battle/tagMatch'
 import type {
   Character,
+  FieldState,
   Skill,
   SkillId,
 } from '../../domain/battle/types'
+import type { BattleSettingValue } from '../../domain/settings/types'
 import type { EnemyAiDecisionCache } from '../runtime/enemyAiRuntime'
 import type {
   EnemyComplexCastAiConfig,
@@ -193,11 +195,18 @@ export interface ResolveComplexCastDecisionOptions {
   priorityRecalcIntervalTick?: number
   forceRefreshPriorities?: boolean
   random: () => number
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export function resolveComplexCastDecision(options: ResolveComplexCastDecisionOptions): ComplexCastDecisionResult {
   const availableSkills = options.caster.skillList.filter((skill) => {
-    const availability = resolveSelectionAvailability(options.caster, skill)
+    const availability = resolveSelectionAvailability(
+      options.caster,
+      skill,
+      options.fieldState,
+      options.getSettingValue,
+    )
     return availability.ok
   })
 

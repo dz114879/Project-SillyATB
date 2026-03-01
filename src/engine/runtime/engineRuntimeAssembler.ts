@@ -128,6 +128,8 @@ export function createEngineRuntimeAssembler(options: CreateEngineRuntimeAssembl
     getParticipants: () => options.stateRuntime.getState().participants,
     getParticipantById: options.stateRuntime.getParticipantById,
     appendSystemLog: options.stateRuntime.appendSystemLog,
+    getFieldState: options.stateRuntime.getFieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   const expiredStatusRuntime = createExpiredStatusRuntime({
@@ -144,6 +146,8 @@ export function createEngineRuntimeAssembler(options: CreateEngineRuntimeAssembl
     getParticipantById: options.stateRuntime.getParticipantById,
     appendSystemLog: options.stateRuntime.appendSystemLog,
     handleExpiredStatuses: expiredStatusRuntime.handleExpiredStatuses,
+    getFieldState: options.stateRuntime.getFieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   const eventQueueRuntime = createEventQueueRuntime({
@@ -183,6 +187,8 @@ export function createEngineRuntimeAssembler(options: CreateEngineRuntimeAssembl
     getParticipants: () => options.stateRuntime.getState().participants,
     getParticipantById: options.stateRuntime.getParticipantById,
     appendSystemLog: options.stateRuntime.appendSystemLog,
+    getFieldState: options.stateRuntime.getFieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   return {

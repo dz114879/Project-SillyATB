@@ -45,6 +45,8 @@ export const handleSkillCastStartEvent: BattleEventHandler = (event, context) =>
   const validation = context.validateCommand({
     participants: context.participants,
     command,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
 
   if (!validation.ok) {

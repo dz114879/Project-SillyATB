@@ -55,6 +55,8 @@ export function validateSkillAvailabilityByCommandRules(
         issuedAtTick: 0,
         source: 'player',
       },
+      fieldState: context.fieldState,
+      getSettingValue: context.getSettingValue,
     },
     {
       ignoreChargeState: context.ignoreChargeState,

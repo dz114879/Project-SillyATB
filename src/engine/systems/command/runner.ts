@@ -20,6 +20,8 @@ export function validateCommand(
     caster: getCharacterById(context.participants, context.command.casterId),
     skill: null,
     targets: [],
+    fieldState: context.fieldState,
+    getSettingValue: context.getSettingValue,
   }
 
   const validationRules = options.ignoreChargeState

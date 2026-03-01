@@ -1,7 +1,8 @@
 export type CharacterId = number
 export type SkillId = string
 export type StatusEffectId = string
-export type FieldStateId = string
+export type FieldEffectId = string
+export type FieldStateId = FieldEffectId
 export type BattleEventId = string
 export type FieldDurationType = 'tick' | 'infinite'
 

@@ -1,4 +1,5 @@
-import type { Character, Command, Skill } from '../../../domain/battle/types'
+import type { Character, Command, FieldState, Skill } from '../../../domain/battle/types'
+import type { BattleSettingValue } from '../../../domain/settings/types'
 
 export type CommandValidationCode =
   | 'ok'
@@ -26,6 +27,8 @@ export interface CommandValidationResult {
 export interface ValidateCommandContext {
   participants: Character[]
   command: Command
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface CommandTargetResolveResult {
@@ -47,6 +50,8 @@ export interface CommandValidationExecutionContext {
   caster: Character | null
   skill: Skill | null
   targets: Character[]
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export type CommandValidationRule = (context: CommandValidationExecutionContext) => CommandValidationFailure | null
@@ -60,6 +65,8 @@ export interface ValidateSkillAvailabilityByCommandRulesContext {
   caster: Character
   skill: Skill
   ignoreChargeState?: boolean
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface ValidateCommandOptions {

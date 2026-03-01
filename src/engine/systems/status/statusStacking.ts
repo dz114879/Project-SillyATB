@@ -15,6 +15,7 @@ import type {
   TickStatusEffectsContext,
 } from './statusTypes'
 import { cloneStatusEffect, getStatusEffectStackCount, toPositiveInteger } from './statusShared'
+import { collectEffectSourcesForParticipantWithField } from '../effects/effectSources'
 
 function resolveStatusMaxStacks(statusEffect: StatusEffect): number {
   return toPositiveInteger(statusEffect.stacking?.maxStacks, 1)
@@ -105,7 +106,14 @@ export function applyStatusEffect(context: ApplyStatusEffectContext): ApplyStatu
   }
 
   if (context.respectImmunity !== false) {
-    const immunityResult = checkStatusImmunity(context.target, incoming)
+    const effectSources = collectEffectSourcesForParticipantWithField({
+      participant: context.target,
+      fieldState: context.fieldState,
+      getSettingValue: context.getSettingValue,
+    })
+    const immunityResult = checkStatusImmunity(context.target, incoming, {
+      effectSources,
+    })
 
     if (immunityResult.immune) {
       return {
@@ -198,7 +206,14 @@ export function applyStatusEffectExact(context: ApplyStatusEffectExactContext): 
   }
 
   if (context.respectImmunity !== false) {
-    const immunityResult = checkStatusImmunity(context.target, incoming)
+    const effectSources = collectEffectSourcesForParticipantWithField({
+      participant: context.target,
+      fieldState: context.fieldState,
+      getSettingValue: context.getSettingValue,
+    })
+    const immunityResult = checkStatusImmunity(context.target, incoming, {
+      effectSources,
+    })
 
     if (immunityResult.immune) {
       return {

@@ -77,7 +77,7 @@ import {
 import {
   validateCommand as validateRuntimeCommand,
 } from './systems/commandSystem'
-import type { CommandValidationResult, ValidateCommandOptions } from './systems/commandSystem'
+import type { CommandValidationResult, ValidateCommandContext, ValidateCommandOptions } from './systems/commandSystem'
 import { createModCommandRuleEvaluator } from '../mods/runtime/integration/createModCommandRuleEvaluator'
 import { createModTickSystemRunner } from '../mods/runtime/integration/createModTickSystemRunner'
 import { createModAttackOutcomeEvaluator } from '../mods/runtime/integration/createModAttackOutcomeEvaluator'
@@ -145,6 +145,7 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     initialParticipants,
     initialTimeScale,
     eventQueue,
+    getSettingValue,
   })
 
   const modLogger = createModLogger({
@@ -207,7 +208,10 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     modLogger,
   })
 
-  const runtimeValidateCommand = (context: { participants: Character[]; command: Command }, validateOptions: ValidateCommandOptions = {}) => {
+  const runtimeValidateCommand = (
+    context: ValidateCommandContext,
+    validateOptions: ValidateCommandOptions = {},
+  ) => {
     return validateRuntimeCommand(context, {
       ...validateOptions,
       evaluateModCommandRules: modCommandRuleEvaluator,
@@ -301,6 +305,7 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
       enqueueInitialEnemyDistanceDecisions({
         participants: stateRuntime.getState().participants,
         currentTick: stateRuntime.getState().currentTick,
+        fieldState: stateRuntime.getFieldState(),
         random,
         getSettingValue,
         enemyAiRuntime: runtimeAssembler.enemyAiRuntime,
@@ -350,6 +355,8 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
       return runtimeValidateCommand({
         participants: stateRuntime.getState().participants,
         command,
+        fieldState: stateRuntime.getFieldState(),
+        getSettingValue,
       }, validateOptions)
     },
     applyDebugStatus(payload) {

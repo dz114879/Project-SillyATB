@@ -9,6 +9,7 @@ import type { BattleSettingValue } from '../../domain/settings/types'
 import type { EventQueue } from '../eventQueue'
 import { createHiddenStatusLogMeta } from '../logMeta'
 import { enqueueAutoEnemyCommands } from '../ai/enemyAutoCommand'
+import { getFieldEffectById } from '@/data/registry'
 import {
   flushPendingCommandsToEventQueue,
   hasPendingCommandForCaster,
@@ -160,9 +161,14 @@ function handlePeriodicStatusEntries(options: RunBattleStepOptions, periodicEntr
 
   for (const entry of periodicEntries) {
     const changeText = entry.effect === 'damage' ? '受到' : '回复'
+    const source = entry.source
+    const sourceLabel = source.type === 'status' ? '状态' : '场地效果'
+    const logMeta = source.type === 'status'
+      ? createHiddenStatusLogMeta(source.originStatusEffect)
+      : { topic: 'field.state' }
     options.appendSystemLog(
-      `${entry.participant.name} 因状态 ${entry.statusEffect.name} ${changeText} ${entry.value} 点生命（${entry.currentHP}/${entry.participant.computedStats.maxHP}）。`,
-      createHiddenStatusLogMeta(entry.statusEffect),
+      `${entry.participant.name} 因${sourceLabel} ${source.sourceName} ${changeText} ${entry.value} 点生命（${entry.currentHP}/${entry.participant.computedStats.maxHP}）。`,
+      logMeta,
     )
 
     if (entry.effect !== 'damage') {
@@ -173,15 +179,22 @@ function handlePeriodicStatusEntries(options: RunBattleStepOptions, periodicEntr
       continue
     }
 
-    const defeatActorId = Number.isFinite(entry.statusEffect.sourceCharacterId)
-      ? entry.statusEffect.sourceCharacterId
+    const defeatActorId = Number.isFinite(source.sourceCharacterId)
+      ? source.sourceCharacterId
       : entry.participant.id
 
+    const defeatPayload = source.type === 'status'
+      ? {
+          trigger: 'status_periodic',
+          statusEffectId: source.sourceId,
+        }
+      : {
+          trigger: 'field_periodic',
+          fieldEffectId: source.sourceId,
+        }
+
     options.eventQueue.enqueue(
-      options.createEvent('Defeat', defeatActorId, [entry.participant.id], undefined, {
-        trigger: 'status_periodic',
-        statusEffectId: entry.statusEffect.id,
-      }),
+      options.createEvent('Defeat', defeatActorId, [entry.participant.id], undefined, defeatPayload),
     )
     queuedDefeat = true
   }
@@ -252,14 +265,19 @@ export function runBattleStep(options: RunBattleStepOptions): void {
   const fieldTickResult = tickFieldState(options.state)
 
   if (fieldTickResult.expired && fieldTickResult.previous) {
+    const fieldEffectId = fieldTickResult.previous.effectId ?? fieldTickResult.previous.id
+    const fieldDefinition = fieldEffectId ? getFieldEffectById(fieldEffectId) : null
+    const fieldName = fieldDefinition?.name ?? fieldTickResult.previous.name
     options.appendSystemLog(
-      `场地效果 ${fieldTickResult.previous.name} 已结束（tick 衰减）。`,
+      `场地效果 ${fieldName} 已结束（tick 衰减）。`,
       { topic: 'field.state' },
     )
   }
 
   const periodicEntries = executePeriodicStatusEffects({
     participants: options.state.participants,
+    fieldState: options.state.fieldState,
+    getSettingValue: options.getSettingValue,
   })
   handlePeriodicStatusEntries(options, periodicEntries)
 
@@ -268,7 +286,11 @@ export function runBattleStep(options: RunBattleStepOptions): void {
   })
 
   options.handleExpiredStatuses(expiredTickStatuses, 'tick 衰减')
-  recomputeParticipantsComputedStats(options.state.participants)
+  recomputeParticipantsComputedStats(
+    options.state.participants,
+    options.state.fieldState,
+    options.getSettingValue,
+  )
 
   updateCooldowns({ participants: options.state.participants, appendLog: options.appendSystemLog })
   updateGauges({
@@ -293,6 +315,7 @@ export function runBattleStep(options: RunBattleStepOptions): void {
   enqueueAutoEnemyCommands({
     participants: options.state.participants,
     currentTick: options.state.currentTick,
+    fieldState: options.state.fieldState,
     random: options.random,
     getSettingValue: options.getSettingValue,
     enemyAiRuntime: options.enemyAiRuntime,
@@ -316,6 +339,8 @@ export function runBattleStep(options: RunBattleStepOptions): void {
   updateMovement({
     participants: options.state.participants,
     currentTick: options.state.currentTick,
+    fieldState: options.state.fieldState,
+    getSettingValue: options.getSettingValue,
     appendLog: options.appendSystemLog,
   })
   emitDistanceChangesAfterMovement(options, previousPositions)
@@ -328,6 +353,10 @@ export function runBattleStep(options: RunBattleStepOptions): void {
   })
   options.runModTickSystems()
   options.processEventQueue()
-  recomputeParticipantsComputedStats(options.state.participants)
+  recomputeParticipantsComputedStats(
+    options.state.participants,
+    options.state.fieldState,
+    options.getSettingValue,
+  )
   syncAnimState(options.state.participants)
 }

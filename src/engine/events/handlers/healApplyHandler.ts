@@ -60,12 +60,16 @@ export const handleHealApplyEvent: BattleEventHandler = (event, context) => {
     affect: 'heal',
     appliesTo: 'outgoing',
     effectiveTags,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
   const incomingMultiplier = collectStatusDirectEffectMultiplier({
     participant: target,
     affect: 'heal',
     appliesTo: 'incoming',
     effectiveTags,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
   const healResult = calcHealV2({
     healer,

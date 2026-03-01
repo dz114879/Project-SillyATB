@@ -149,6 +149,8 @@ export const handleDamageApplyEvent: BattleEventHandler = (event, context) => {
     affect: 'damage',
     appliesTo: 'outgoing',
     effectiveTags,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
   const isCritical = attackOutcome?.critical === true
   const criticalMultiplier = isCritical
@@ -171,6 +173,8 @@ export const handleDamageApplyEvent: BattleEventHandler = (event, context) => {
     affect: 'damage',
     appliesTo: 'incoming',
     effectiveTags,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
   const damageResult = calcDamageV2({
     attacker,

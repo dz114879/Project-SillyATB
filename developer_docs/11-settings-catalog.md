@@ -64,6 +64,12 @@ Mod 设置不在运行时动态注册，而是通过 `src/mods/enabledMods.ts` �
 
 禁用 Mod 后对应设置项会从 catalog 消失，值不会保留。
 
+常见内置 Mod 设置定义位置：
+
+- `src/mods/builtInMods/<mod>/settings.ts`
+- `category` 固定为 `mod`
+- 例：场地效果免疫过滤开关 `mod.fieldEffectRespectStatusImmunity`
+
 ---
 
 ## 2. 设置项字段语义（按运行时行为解释）

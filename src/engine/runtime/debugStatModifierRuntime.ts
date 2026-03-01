@@ -11,7 +11,9 @@ import type {
   DebugModifyParticipantStatsPayload,
   DebugModifyParticipantStatsResult,
   DebugParticipantStatField,
+  FieldState,
 } from '@/domain/battle/types'
+import type { BattleSettingValue } from '@/domain/settings/types'
 
 import { DEBUG_STAT_MODIFIER_LOG_META } from '../logMeta'
 import { resolveNonOverlapPosition } from '../systems/positionSystem'
@@ -24,6 +26,8 @@ interface CreateDebugStatModifierRuntimeOptions {
   getParticipants: () => Character[]
   getParticipantById: (participantId: number) => Character | null
   appendSystemLog: (message: string, meta?: BattleLogMeta) => void
+  getFieldState?: () => FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 interface NormalizedUpdate {
@@ -275,7 +279,11 @@ export function createDebugStatModifierRuntime(options: CreateDebugStatModifierR
     }
 
     if (hasBaseStatsChange) {
-      recomputeParticipantComputedStats(participant)
+      recomputeParticipantComputedStats(
+        participant,
+        options.getFieldState?.() ?? null,
+        options.getSettingValue,
+      )
     }
 
     const overlapResolution = hasPositionOrSizeChange

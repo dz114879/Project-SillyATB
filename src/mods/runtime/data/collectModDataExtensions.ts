@@ -1,4 +1,4 @@
-import type { Skill, StatusEffect } from '@/domain/battle/types'
+import type { FieldEffectDefinition, Skill, StatusEffect } from '@/domain/battle/types'
 
 import type { ModDataBlock, ModDataExtensions, ValidatedMod } from '../types'
 
@@ -6,6 +6,7 @@ export interface ModDataCollectionResult {
   data: {
     skills: Skill[]
     statusEffects: StatusEffect[]
+    fieldEffects: FieldEffectDefinition[]
   }
   warnings: string[]
   errors: string[]
@@ -52,6 +53,7 @@ export function collectModDataExtensions(sortedMods: ValidatedMod[]): ModDataCol
   const data: ModDataCollectionResult['data'] = {
     skills: [],
     statusEffects: [],
+    fieldEffects: [],
   }
   const warnings: string[] = []
   const errors: string[] = []
@@ -93,6 +95,20 @@ export function collectModDataExtensions(sortedMods: ValidatedMod[]): ModDataCol
 
       if (items) {
         data.statusEffects.push(...items)
+      }
+    }
+
+    if (dataBlock.fieldEffects !== undefined) {
+      const items = normalizeModDataBlock<FieldEffectDefinition>(
+        dataBlock.fieldEffects,
+        'fieldEffects',
+        entry.manifest.id,
+        entry.sourcePath,
+        errors,
+      )
+
+      if (items) {
+        data.fieldEffects.push(...items)
       }
     }
   }

@@ -1,4 +1,4 @@
-import type { BattleLogMeta, Skill, StatusEffect } from '@/domain/battle/types'
+import type { BattleLogMeta, FieldEffectDefinition, Skill, StatusEffect } from '@/domain/battle/types'
 import type {
   CommandRuleRegistry,
   ModCommandRule,
@@ -54,6 +54,7 @@ export interface ModDataBlock<T> {
 export interface ModDataExtensions {
   skills?: ModDataBlock<Skill>
   statusEffects?: ModDataBlock<StatusEffect>
+  fieldEffects?: ModDataBlock<FieldEffectDefinition>
 }
 
 export interface ModSetupContext {

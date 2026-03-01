@@ -5,8 +5,10 @@ import type {
   DebugEditParticipantStatusResult,
   DebugQueryParticipantStatusesResult,
   DebugStatusEditorEntry,
+  FieldState,
   StatusEffect,
 } from '@/domain/battle/types'
+import type { BattleSettingValue } from '@/domain/settings/types'
 
 import {
   type StatusDecayReason,
@@ -22,6 +24,8 @@ interface CreateDebugStatusEditorRuntimeOptions {
   getParticipantById: (participantId: number) => Character | null
   appendSystemLog: (message: string, meta?: BattleLogMeta) => void
   handleExpiredStatuses: (expiredEntries: StatusDecayEntry[], reasonText: string) => void
+  getFieldState?: () => FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface DebugStatusEditorRuntime {
@@ -179,7 +183,11 @@ export function createDebugStatusEditorRuntime(options: CreateDebugStatusEditorR
         ],
         '调试工具手动结束',
       )
-      recomputeParticipantsComputedStats(options.getParticipants())
+      recomputeParticipantsComputedStats(
+        options.getParticipants(),
+        options.getFieldState?.() ?? null,
+        options.getSettingValue,
+      )
       appendEditorLog(`状态编辑：${participant.name} 的状态 ${removedStatus.name} 已被立即结束。`)
 
       return {
@@ -231,7 +239,11 @@ export function createDebugStatusEditorRuntime(options: CreateDebugStatusEditorR
     currentStatus.initialDuration = normalizedDuration
     currentStatus.periodicTickCounter = Math.max(0, Math.floor(currentStatus.periodicTickCounter ?? 0))
 
-    recomputeParticipantsComputedStats(options.getParticipants())
+    recomputeParticipantsComputedStats(
+      options.getParticipants(),
+      options.getFieldState?.() ?? null,
+      options.getSettingValue,
+    )
     appendEditorLog(
       `状态编辑成功：${participant.name} 的状态 ${currentStatus.name} 已更新为 duration=${normalizedDuration}, stacks=${normalizedStacks}。`,
     )

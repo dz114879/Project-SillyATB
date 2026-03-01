@@ -3,14 +3,17 @@ import { matchTagsByRule } from '../../domain/battle/tagMatch'
 import type {
   Character,
   Command,
+  FieldState,
   Skill,
   StatusEffect,
 } from '../../domain/battle/types'
+import type { BattleSettingValue } from '../../domain/settings/types'
 import {
   validateCommand,
 } from '../systems/commandSystem'
 import { validateCooldown, validateResourceCost } from '../systems/command/costAndCooldown'
-import { getStatusEffectStackCount } from '../systems/statusSystem'
+import { collectEffectSourcesForParticipantWithField } from '../systems/effects/effectSources'
+
 import { resolveDefaultTargetIds } from '../systems/skillSystem'
 
 export type SelectionAvailabilityCode =
@@ -59,33 +62,62 @@ function estimateStatusControlClearTicks(statusEffect: StatusEffect): number {
   return Number.POSITIVE_INFINITY
 }
 
+function estimateFieldControlClearTicks(fieldState: FieldState | null | undefined): number {
+  if (fieldState?.durationType !== 'tick') {
+    return Number.POSITIVE_INFINITY
+  }
+
+  return Math.max(0, Math.floor(fieldState.remaining))
+}
+
 function willStatusControlClearBeforeNextReady(caster: Character, statusEffect: StatusEffect): boolean {
   const ticksToNextReady = estimateTicksToNextReady(caster)
   const ticksToClear = estimateStatusControlClearTicks(statusEffect)
   return ticksToClear <= ticksToNextReady
 }
 
-function resolveStatusControlSelectionBlock(caster: Character, skill: Skill): SelectionAvailabilityResult {
-  for (const statusEffect of caster.statusEffects) {
-    if (getStatusEffectStackCount(statusEffect) <= 0) {
+function willFieldControlClearBeforeNextReady(caster: Character, fieldState?: FieldState | null): boolean {
+  const ticksToNextReady = estimateTicksToNextReady(caster)
+  const ticksToClear = estimateFieldControlClearTicks(fieldState)
+  return ticksToClear <= ticksToNextReady
+}
+
+function resolveStatusControlSelectionBlock(
+  caster: Character,
+  skill: Skill,
+  fieldState?: FieldState | null,
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined,
+): SelectionAvailabilityResult {
+  const sources = collectEffectSourcesForParticipantWithField({
+    participant: caster,
+    fieldState,
+    getSettingValue,
+  })
+
+  for (const source of sources) {
+    if (source.stackCount <= 0) {
       continue
     }
 
-    const control = statusEffect.control
+    const control = source.control
 
     if (!control) {
       continue
     }
 
     if (control.forbidAllSkillCast) {
-      if (willStatusControlClearBeforeNextReady(caster, statusEffect)) {
+      const willClear = source.type === 'status' && source.originStatusEffect
+        ? willStatusControlClearBeforeNextReady(caster, source.originStatusEffect)
+        : willFieldControlClearBeforeNextReady(caster, fieldState)
+
+      if (willClear) {
         continue
       }
 
       return {
         ok: false,
         code: 'status_forbid_all_skill_cast',
-        reason: `${caster.name} 受 ${statusEffect.name} 影响，当前无法施放技能。`,
+        reason: `${caster.name} 受 ${source.sourceName} 影响，当前无法施放技能。`,
       }
     }
 
@@ -93,14 +125,18 @@ function resolveStatusControlSelectionBlock(caster: Character, skill: Skill): Se
       continue
     }
 
-    if (willStatusControlClearBeforeNextReady(caster, statusEffect)) {
+    const willClear = source.type === 'status' && source.originStatusEffect
+      ? willStatusControlClearBeforeNextReady(caster, source.originStatusEffect)
+      : willFieldControlClearBeforeNextReady(caster, fieldState)
+
+    if (willClear) {
       continue
     }
 
     return {
       ok: false,
       code: 'status_forbid_skill_tags',
-      reason: `${caster.name} 受 ${statusEffect.name} 影响，无法施放标签为 [${skill.tags.join(', ')}] 的技能。`,
+      reason: `${caster.name} 受 ${source.sourceName} 影响，无法施放标签为 [${skill.tags.join(', ')}] 的技能。`,
     }
   }
 
@@ -110,7 +146,12 @@ function resolveStatusControlSelectionBlock(caster: Character, skill: Skill): Se
   }
 }
 
-export function resolveSelectionAvailability(caster: Character, skill: Skill): SelectionAvailabilityResult {
+export function resolveSelectionAvailability(
+  caster: Character,
+  skill: Skill,
+  fieldState?: FieldState | null,
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined,
+): SelectionAvailabilityResult {
   const learnedSkill = caster.skillList.find((item) => item.id === skill.id)
 
   if (!learnedSkill) {
@@ -141,10 +182,17 @@ export function resolveSelectionAvailability(caster: Character, skill: Skill): S
     }
   }
 
-  return resolveStatusControlSelectionBlock(caster, skill)
+  return resolveStatusControlSelectionBlock(caster, skill, fieldState, getSettingValue)
 }
 
-export function resolveCastabilityNow(participants: Character[], caster: Character, skill: Skill, currentTick: number): CastabilityNowResult {
+export function resolveCastabilityNow(
+  participants: Character[],
+  caster: Character,
+  skill: Skill,
+  currentTick: number,
+  fieldState?: FieldState | null,
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined,
+): CastabilityNowResult {
   const targetIds = resolveDefaultTargetIds(participants, caster, skill)
 
   const command: Command = {
@@ -160,6 +208,8 @@ export function resolveCastabilityNow(participants: Character[], caster: Charact
     validation: validateCommand({
       participants,
       command,
+      fieldState,
+      getSettingValue,
     }),
   }
 }

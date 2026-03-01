@@ -5,12 +5,14 @@ import {
 import type {
   BattleLogMeta,
   Character,
+  FieldState,
   Skill,
 } from '../../domain/battle/types'
+import type { BattleSettingValue } from '../../domain/settings/types'
 import { createHiddenStatusLogMeta } from '../logMeta'
 import {
   consumeStatusEffectStack,
-  findFailNextMoveStatus,
+  findFailNextMoveControl,
   getStatusEffectStackCount,
 } from './statusSystem'
 import { resolveNonOverlapPosition } from './positionSystem'
@@ -18,6 +20,8 @@ import { resolveNonOverlapPosition } from './positionSystem'
 export interface MovementSystemContext {
   participants: Character[]
   currentTick: number
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
   appendLog?: (message: string, meta?: BattleLogMeta) => void
 }
 
@@ -122,25 +126,36 @@ export function updateMovement(context: MovementSystemContext): void {
       continue
     }
 
-    const failNextMoveStatus = findFailNextMoveStatus(participant)
+    const failNextMoveControl = findFailNextMoveControl(
+      participant,
+      context.fieldState,
+      context.getSettingValue,
+    )
 
-    if (failNextMoveStatus) {
+    if (failNextMoveControl) {
       participant.moveGauge = 0
       participant.moveGaugeReadySinceTick = null
 
-      const stackConsumeResult = consumeStatusEffectStack(participant, failNextMoveStatus.id)
-      const previousStacks = getStatusEffectStackCount(failNextMoveStatus)
-      const remainStacks = stackConsumeResult.nextStacks
+      if (failNextMoveControl.consumeStack && failNextMoveControl.sourceStatusEffect) {
+        const stackConsumeResult = consumeStatusEffectStack(participant, failNextMoveControl.sourceStatusEffect.id)
+        const previousStacks = getStatusEffectStackCount(failNextMoveControl.sourceStatusEffect)
+        const remainStacks = stackConsumeResult.nextStacks
 
-      context.appendLog?.(
-        `${participant.name} 受 ${failNextMoveStatus.name} 影响，本次移动失败（层数 ${previousStacks} -> ${remainStacks}）。`,
-        createHiddenStatusLogMeta(failNextMoveStatus),
-      )
-
-      if (stackConsumeResult.removed && stackConsumeResult.statusEffect) {
         context.appendLog?.(
-          `${participant.name} 的状态 ${stackConsumeResult.statusEffect.name} 已结束（移动失败层数耗尽）。`,
-          createHiddenStatusLogMeta(stackConsumeResult.statusEffect),
+          `${participant.name} 受 ${failNextMoveControl.sourceName} 影响，本次移动失败（层数 ${previousStacks} -> ${remainStacks}）。`,
+          createHiddenStatusLogMeta(failNextMoveControl.sourceStatusEffect),
+        )
+
+        if (stackConsumeResult.removed && stackConsumeResult.statusEffect) {
+          context.appendLog?.(
+            `${participant.name} 的状态 ${stackConsumeResult.statusEffect.name} 已结束（移动失败层数耗尽）。`,
+            createHiddenStatusLogMeta(stackConsumeResult.statusEffect),
+          )
+        }
+      } else {
+        context.appendLog?.(
+          `${participant.name} 受 ${failNextMoveControl.sourceName} 影响，本次移动失败。`,
+          { topic: 'field.state' },
         )
       }
 

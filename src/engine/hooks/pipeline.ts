@@ -1,5 +1,6 @@
 import type { HookTiming } from '../../domain/battle/enums'
-import type { BattleEvent, Character } from '../../domain/battle/types'
+import type { BattleEvent, Character, FieldState } from '../../domain/battle/types'
+import type { BattleSettingValue } from '@/domain/settings/types'
 import {
   applyStatusEventModifierToEvent,
   collectMatchedStatusEventModifiers,
@@ -9,6 +10,8 @@ export interface ModifierContext {
   timing: HookTiming
   event: BattleEvent
   participants: Character[]
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface ModifierResult {

@@ -3,6 +3,7 @@ import type { AtbMod } from './runtime/types'
 
 import dodgeAndCritMod from './builtInMods/dodgeAndCrit'
 import { dodgeAndCritSettings } from './builtInMods/dodgeAndCrit/settings'
+import { fieldEffectSettings } from './builtInMods/fieldEffect/settings'
 import demoCommandRuleMod from './examples/demo-command-rule'
 import demoCustomEffectMod from './examples/demo-custom-effect'
 import demoEmptyLifecycleMod from './examples/demo-empty-lifecycle'
@@ -21,5 +22,6 @@ export const enabledMods: AtbMod[] = [
 
 export const enabledModSettings: BattleSettingDefinition[] = [
   // 在这里合并已启用 mod 对应的 settings 定义。
+  ...fieldEffectSettings,
   ...dodgeAndCritSettings,
 ]

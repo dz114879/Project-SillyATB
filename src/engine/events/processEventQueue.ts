@@ -110,6 +110,8 @@ export function processBattleEventQueue(options: ProcessEventQueueOptions): void
       timing: 'before',
       event: dequeuedEvent,
       participants: options.participants,
+      fieldState: options.getFieldState(),
+      getSettingValue: options.getSettingValue,
     })
 
     if (beforePipelineResult.cancelled) {
@@ -172,6 +174,8 @@ export function processBattleEventQueue(options: ProcessEventQueueOptions): void
       timing: 'after',
       event: currentEvent,
       participants: options.participants,
+      fieldState: options.getFieldState(),
+      getSettingValue: options.getSettingValue,
     })
 
     if (!afterPipelineResult.cancelled) {

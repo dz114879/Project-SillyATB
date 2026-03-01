@@ -3,7 +3,9 @@ import type {
   Character,
   DebugApplyStatusPayload,
   DebugApplyStatusResult,
+  FieldState,
 } from '@/domain/battle/types'
+import type { BattleSettingValue } from '@/domain/settings/types'
 import { getStatusEffectById } from '@/data/registry'
 
 import { DEBUG_STATUS_APPLIER_LOG_META } from '../logMeta'
@@ -16,6 +18,8 @@ interface CreateDebugStatusRuntimeOptions {
   getParticipants: () => Character[]
   getParticipantById: (participantId: number) => Character | null
   appendSystemLog: (message: string, meta?: BattleLogMeta) => void
+  getFieldState?: () => FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 export interface DebugStatusRuntime {
   applyDebugStatus: (payload: DebugApplyStatusPayload) => DebugApplyStatusResult
@@ -62,6 +66,8 @@ export function createDebugStatusRuntime(options: CreateDebugStatusRuntimeOption
       duration: payload.duration,
       stacks: payload.stacks,
       respectImmunity: true,
+      fieldState: options.getFieldState?.() ?? null,
+      getSettingValue: options.getSettingValue,
     })
 
     if (applyResult.immune) {
@@ -77,7 +83,11 @@ export function createDebugStatusRuntime(options: CreateDebugStatusRuntimeOption
       return fail('apply_failed', `调试状态施加失败：${statusTemplate.name} 未成功写入 ${participant.name}。`, participant.name)
     }
 
-    recomputeParticipantsComputedStats(options.getParticipants())
+    recomputeParticipantsComputedStats(
+      options.getParticipants(),
+      options.getFieldState?.() ?? null,
+      options.getSettingValue,
+    )
     appendDebugStatusApplierLog(
       `调试状态施加成功：目标=${participant.name}(${participant.role}) 状态=${applyResult.statusEffect.id} duration=${applyResult.finalDuration ?? applyResult.statusEffect.duration} stacks=${applyResult.finalStacks ?? applyResult.statusEffect.stacks ?? 1}。`,
     )

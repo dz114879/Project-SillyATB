@@ -1,4 +1,4 @@
-import type { Skill, StatusEffect } from '@/domain/battle/types'
+import type { FieldEffectDefinition, Skill, StatusEffect } from '@/domain/battle/types'
 
 import {
   createSkillLoadout,
@@ -11,6 +11,11 @@ import {
   getStatusEffectById,
   setModStatusEffectExtensions,
 } from './statusRegistry'
+import {
+  getAllFieldEffectIds,
+  getFieldEffectById,
+  setModFieldEffectExtensions,
+} from './fieldEffectRegistry'
 
 export * from './types'
 export {
@@ -24,11 +29,17 @@ export {
   getStatusEffectById,
   setModStatusEffectExtensions,
 }
+export {
+  getAllFieldEffectIds,
+  getFieldEffectById,
+  setModFieldEffectExtensions,
+}
 export { createDefaultParticipants } from './characterRegistry'
 
 export function applyModDataExtensions(extensions: {
   skills?: Skill[]
   statusEffects?: StatusEffect[]
+  fieldEffects?: FieldEffectDefinition[]
 }): void {
   if (extensions.skills) {
     setModSkillExtensions(extensions.skills)
@@ -36,5 +47,9 @@ export function applyModDataExtensions(extensions: {
 
   if (extensions.statusEffects) {
     setModStatusEffectExtensions(extensions.statusEffects)
+  }
+
+  if (extensions.fieldEffects) {
+    setModFieldEffectExtensions(extensions.fieldEffects)
   }
 }
