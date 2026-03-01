@@ -13,6 +13,7 @@ import {
   assertUniqueIds,
   cloneValue,
   mergeBuiltinWithCustom,
+  normalizeDisplayName,
   normalizeCustomDataBlock,
 } from './validators'
 
@@ -51,7 +52,14 @@ function buildSkillRegistry(): SkillRegistryBuildResult {
   const library: Record<SkillId, Skill> = {}
 
   for (const skill of mergedWithMods) {
-    library[skill.id] = cloneValue(skill)
+    const normalizedSkill = cloneValue(skill)
+
+    normalizedSkill.name = normalizeDisplayName(
+      normalizedSkill.name,
+      `技能 ${normalizedSkill.id}`,
+    )
+
+    library[normalizedSkill.id] = normalizedSkill
   }
 
   return {

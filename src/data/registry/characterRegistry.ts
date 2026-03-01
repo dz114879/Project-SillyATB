@@ -25,7 +25,9 @@ import {
   assertUniqueIds,
   assertUniqueStrings,
   cloneValue,
+  DEFAULT_MISSING_DISPLAY_NAME,
   mergeBuiltinWithCustom,
+  normalizeDisplayName,
   normalizeCustomDataBlock,
 } from './validators'
 
@@ -66,7 +68,11 @@ function createCharacterFromTemplate(template: CharacterTemplateBase): Character
 
   return {
     id: template.id,
-    name: template.name,
+    name: normalizeDisplayName(
+      template.name,
+      `角色 ${template.id}（${template.role}）`,
+      DEFAULT_MISSING_DISPLAY_NAME,
+    ),
     role: template.role,
     assets,
     flavorDescription: template.flavorDescription ?? '',

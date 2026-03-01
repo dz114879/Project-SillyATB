@@ -6,6 +6,7 @@ import {
   cloneValue,
   mergeBuiltinWithCustom,
   normalizeCustomDataBlock,
+  normalizeDisplayName,
 } from './validators'
 
 interface FieldEffectRegistryBuildResult {
@@ -30,7 +31,14 @@ function buildFieldEffectRegistry(): FieldEffectRegistryBuildResult {
   const library: Record<FieldEffectId, FieldEffectDefinition> = {}
 
   for (const definition of mergedWithMods) {
-    library[definition.id] = cloneValue(definition)
+    const normalizedDefinition = cloneValue(definition)
+
+    normalizedDefinition.name = normalizeDisplayName(
+      normalizedDefinition.name,
+      `场地效果 ${normalizedDefinition.id}`,
+    )
+
+    library[normalizedDefinition.id] = normalizedDefinition
   }
 
   return {

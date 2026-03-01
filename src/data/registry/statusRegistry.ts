@@ -12,6 +12,7 @@ import {
   assertUniqueIds,
   cloneValue,
   mergeBuiltinWithCustom,
+  normalizeDisplayName,
   normalizeCustomDataBlock,
 } from './validators'
 
@@ -49,7 +50,14 @@ function buildStatusRegistry(): StatusRegistryBuildResult {
   const library: Record<StatusEffectId, StatusEffect> = {}
 
   for (const statusEffect of mergedWithMods) {
-    library[statusEffect.id] = cloneValue(statusEffect)
+    const normalizedStatusEffect = cloneValue(statusEffect)
+
+    normalizedStatusEffect.name = normalizeDisplayName(
+      normalizedStatusEffect.name,
+      `状态 ${normalizedStatusEffect.id}`,
+    )
+
+    library[normalizedStatusEffect.id] = normalizedStatusEffect
   }
 
   return {
