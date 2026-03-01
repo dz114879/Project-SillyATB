@@ -441,9 +441,9 @@ payload: {
 
 ---
 
-## 11. AI Coding Agent 专用执行模板
+## 11. 执行模板
 
-在自动生成 Mod 时，建议按以下顺序执行：
+在生成 Mod 时，建议按以下顺序执行：
 
 1. 生成目录与 `index.ts`
 2. 生成 manifest（唯一 `id`）
