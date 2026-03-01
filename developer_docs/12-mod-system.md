@@ -7,12 +7,12 @@
 
 ## 12.1 这份文档解决什么问题
 
-在 ATB 引擎里，Mod 系统承担的是“**行为扩展层**”，不是“静态数据层”。
+在 ATB 引擎里，Mod 系统承担的是“**行为扩展 + 可选数据注入层**”。
 
 你可以把它理解成：
 
-- `customData/*` 决定“数据长什么样”
-- `mods/*` 决定“运行时怎么做”
+- `customData/*`：用户长期维护的数据入口
+- `mods/*`：按启用白名单注入数据并扩展运行时行为
 
 本文回答四类问题：
 
@@ -70,7 +70,7 @@
   - `createModTickSystemRunner.ts`：把 tick system registry 串到每 tick 执行
   - `createModAttackOutcomeEvaluator.ts`：把 attack outcome registry 串到 DamageApply 判定
 - `data/`
-  - `collectModDataExtensions.ts`：收集 mod data（skills/statusEffects 的 append 扩展）
+  - `collectModDataExtensions.ts`：收集 mod data（skills/statusEffects/fieldEffects 的 append 扩展）
 - `defaultMods.ts`
   - 默认 discovery + build load plan，并输出加载日志
 
@@ -96,9 +96,9 @@
      - `warnings/errors`
 
 3. **收集并注入 mod data（append-only）**
-   - 读取 `mod.data.skills/statusEffects`
+   - 读取 `mod.data.skills/statusEffects/fieldEffects`
    - 严格按 `sortedMods` 顺序追加
-   - 注入发生在创建角色模板之前，确保技能/状态可被引用
+   - 注入发生在创建角色模板之前，确保技能/状态/场地可被引用
 
 4. **创建四类 registry**
    - customEffectExecutor
@@ -177,9 +177,9 @@
 
 ---
 
-### 12.5.4 Mod data 扩展（skills/statusEffects）
+### 12.5.4 Mod data 扩展（skills/statusEffects/fieldEffects）
 
-`AtbMod.data` 支持以 **append-only** 方式追加技能与状态效果：
+`AtbMod.data` 支持以 **append-only** 方式追加技能、状态效果与场地效果：
 
 ```ts
 const mod: AtbMod = {
@@ -187,6 +187,7 @@ const mod: AtbMod = {
   data: {
     skills: { mode: 'append', items: [/* Skill[] */] },
     statusEffects: { mode: 'append', items: [/* StatusEffect[] */] },
+    fieldEffects: { mode: 'append', items: [/* FieldEffectDefinition[] */] },
   },
   setup() { /* ... */ },
 }
@@ -272,8 +273,11 @@ const mod: AtbMod = {
 
 内置示例：
 
-- `src/mods/examples/demo-custom-effect/`
-- `executorId = demo.applyFieldState`
+- `src/mods/builtInMods/fieldEffect/executors/applyFieldState.ts`
+- `executorId = mod.fieldEffect.applyFieldState`
+
+说明：`examples/demo-custom-effect` 现仅保留最小教学示例（`demo.boostActionGauge`），
+真实场地内容由 built-in mod `mod.fieldEffect` 提供。
 
 ---
 

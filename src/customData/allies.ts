@@ -37,7 +37,6 @@ export const customAllies: CustomDataBlock<AllyCharacterTemplate> = {
         'volatile_mark',
         'tactical_escape',
         'purge_wave',
-        'demo_custom_boost_action_gauge',
         'demo_custom_apply_field_emerald',
         'demo_custom_apply_field_crimson',
       ],

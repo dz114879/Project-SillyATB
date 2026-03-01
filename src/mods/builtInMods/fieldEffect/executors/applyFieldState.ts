@@ -13,7 +13,7 @@ import {
   type EffectExecutor,
 } from '@/engine/events/skillEffects/executors/types'
 
-export const DEMO_APPLY_FIELD_STATE_EXECUTOR_ID = 'demo.applyFieldState'
+export const MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID = 'mod.fieldEffect.applyFieldState'
 
 const DEFAULT_FIELD_EFFECT_ID = 'emerald_domain'
 const DEFAULT_DURATION_TYPE: FieldDurationType = 'tick'
@@ -76,10 +76,10 @@ function buildInvalidPayloadOutcome(payload: Parameters<EffectExecutor>[0], erro
   return {
     kind: 'resolved' as const,
     result: createCustomResolvedResult(payload.effect.id, [], false, error, {
-      executorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      executorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
     }),
     metadata: createStepResolvedMetadata(payload.session.stepIndex, payload.effect.id, {
-      customExecutorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      customExecutorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
       error: error.code,
     }),
   }
@@ -126,7 +126,7 @@ function buildFieldState(payload: Parameters<EffectExecutor>[0]): FieldState | S
   return fieldState
 }
 
-export const executeDemoApplyFieldState: EffectExecutor = (payload) => {
+export const executeModFieldEffectApplyFieldState: EffectExecutor = (payload) => {
   const nextFieldState = buildFieldState(payload)
 
   if ('code' in nextFieldState) {
@@ -164,12 +164,12 @@ export const executeDemoApplyFieldState: EffectExecutor = (payload) => {
   return {
     kind: 'resolved' as const,
     result: createCustomResolvedResult(payload.effect.id, perTarget, true, undefined, {
-      executorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      executorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
       fieldStateId: nextFieldState.id,
       replaced: setResult.replaced,
     }),
     metadata: createStepResolvedMetadata(payload.session.stepIndex, payload.effect.id, {
-      customExecutorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      customExecutorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
       fieldStateId: nextFieldState.id,
       replaced: setResult.replaced,
     }),

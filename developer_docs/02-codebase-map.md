@@ -11,7 +11,7 @@
 - **敌方 AI**：`src/engine/ai/*`
 - **内置数据与模板**：`src/data/*`
 - **自定义数据注入**：`src/customData/*`
-- **Mod 系统**：`src/mods/runtime/*` + `src/mods/examples/*`
+- **Mod 系统**：`src/mods/runtime/*` + `src/mods/builtInMods/*` + `src/mods/examples/*`
 - **国际化**：`src/locales/*`
 - **资源入口**：`src/assets/*` + `src/data/assets/*`
 
@@ -372,7 +372,8 @@
 │  │  │  │  ├─ applyModToEngine.ts
 │  │  │  │  ├─ createModCommandRuleEvaluator.ts
 │  │  │  │  ├─ createModRuntime.ts
-│  │  │  │  └─ createModTickSystemRunner.ts
+│  │  │  │  ├─ createModTickSystemRunner.ts
+│  │  │  │  └─ createModAttackOutcomeEvaluator.ts
 │  │  │  ├─ loader/
 │  │  │  │  ├─ buildModLoadPlan.ts
 │  │  │  │  ├─ discoverMods.ts
@@ -381,26 +382,40 @@
 │  │  │  └─ registry/
 │  │  │     ├─ commandRuleRegistry.ts
 │  │  │     ├─ customEffectExecutorRegistry.ts
-│  │  │     └─ tickSystemRegistry.ts
-│  │  └─ examples/
-│  │     ├─ demo-command-rule/
-│  │     │  ├─ index.ts
-│  │     │  ├─ manifest.ts
-│  │     │  └─ rules/
-│  │     │     └─ blockCastWhenTagged.ts
-│  │     ├─ demo-custom-effect/
-│  │     │  ├─ index.ts
-│  │     │  ├─ manifest.ts
-│  │     │  └─ executors/
-│  │     │     ├─ applyFieldState.ts
-│  │     │     └─ boostActionGauge.ts
-│  │     ├─ demo-empty-lifecycle/
-│  │     │  └─ index.ts
-│  │     └─ demo-tick-system/
-│  │        ├─ index.ts
-│  │        ├─ manifest.ts
-│  │        └─ systems/
-│  │           └─ heartbeatWithSameTickEvent.ts
+│  │  │     ├─ tickSystemRegistry.ts
+│  │  │     └─ attackOutcomeRuleRegistry.ts
+│  │  ├─ builtInMods/
+│  │  │  ├─ dodgeAndCrit/
+│  │  │  │  ├─ index.ts
+│  │  │  │  └─ settings.ts
+│  │  │  └─ fieldEffect/
+│  │  │     ├─ index.ts
+│  │  │     ├─ settings.ts
+│  │  │     ├─ data/
+│  │  │     │  ├─ fieldEffects.ts
+│  │  │     │  └─ skills.ts
+│  │  │     └─ executors/
+│  │  │        └─ applyFieldState.ts
+│  │  ├─ examples/
+│  │  │  ├─ demo-command-rule/
+│  │  │  │  ├─ index.ts
+│  │  │  │  ├─ manifest.ts
+│  │  │  │  └─ rules/
+│  │  │  │     └─ blockCastWhenTagged.ts
+│  │  │  ├─ demo-custom-effect/
+│  │  │  │  ├─ index.ts
+│  │  │  │  ├─ manifest.ts
+│  │  │  │  ├─ data/
+│  │  │  │  │  └─ skills.ts
+│  │  │  │  └─ executors/
+│  │  │  │     └─ boostActionGauge.ts
+│  │  │  ├─ demo-empty-lifecycle/
+│  │  │  │  └─ index.ts
+│  │  │  └─ demo-tick-system/
+│  │  │     ├─ index.ts
+│  │  │     ├─ manifest.ts
+│  │  │     └─ systems/
+│  │  │        └─ heartbeatWithSameTickEvent.ts
 │  ├─ store/
 │  │  ├─ battleStore.ts
 │  │  ├─ battleUiStore.ts

@@ -9,5 +9,5 @@ export const demoCustomEffectManifest: ModManifest = {
   apiVersion: MOD_RUNTIME_API_VERSION,
   order: 100,
   name: 'Demo Custom Effect Mod',
-  description: '注册 demo.boostActionGauge 与 demo.applyFieldState，自定义效果执行器示例。',
+  description: '注册 demo.boostActionGauge，自定义效果执行器最小示例。',
 }

@@ -8,32 +8,9 @@ function cloneFieldEffectDefinition(definition: FieldEffectDefinition): FieldEff
   return JSON.parse(JSON.stringify(definition)) as FieldEffectDefinition
 }
 
-const EMERALD_DOMAIN: FieldEffectDefinition = {
-  id: 'emerald_domain',
-  name: '[场地演示]翡翠领域',
-  iconId: 'emerald_domain',
-  flavorDescription: '翠色涟漪覆盖战场，能量缓缓流动。',
-  detailDescription: '场地演示效果：借用基础防御强化模板。',
-  type: 'status',
-  statusEffectId: 'guard_ice_buff',
-  demo: true,
-}
-
-const CRIMSON_DOMAIN: FieldEffectDefinition = {
-  id: 'crimson_domain',
-  name: '[场地演示]赤红领域',
-  iconId: 'crimson_domain',
-  flavorDescription: '炽红火纹映出锋芒，进攻意志被激发。',
-  detailDescription: '场地演示效果：借用基础攻击强化模板。',
-  type: 'status',
-  statusEffectId: 'battle_focus_buff',
-  demo: true,
-}
-
-const COMMON_FIELD_EFFECT_LIBRARY: Record<FieldEffectId, FieldEffectDefinition> = {
-  [EMERALD_DOMAIN.id]: EMERALD_DOMAIN,
-  [CRIMSON_DOMAIN.id]: CRIMSON_DOMAIN,
-}
+// 预留：core registry 当前不再内置场地效果。
+// 真实内容应通过 built-in mod（如 mod.fieldEffect）或 customData/mod data 注入。
+const COMMON_FIELD_EFFECT_LIBRARY: Record<FieldEffectId, FieldEffectDefinition> = {}
 
 export const COMMON_FIELD_EFFECT_IDS = Object.freeze(
   Object.keys(COMMON_FIELD_EFFECT_LIBRARY) as FieldEffectId[],

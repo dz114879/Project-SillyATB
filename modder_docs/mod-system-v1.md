@@ -13,7 +13,7 @@ Mod System v1 是**本地构建期能力**：
   - Manifest 校验
   - 依赖 + 排序
   - setup / teardown 生命周期
-  - Mod data 追加技能/状态效果（append-only）
+  - Mod data 追加技能/状态效果/场地效果（append-only）
   - custom effect executor 扩展
   - command rule 扩展
   - tick system 扩展
@@ -130,9 +130,9 @@ interface ModManifest {
 
 ---
 
-### 2.4 Mod data 扩展（skills/statusEffects）
+### 2.4 Mod data 扩展（skills/statusEffects/fieldEffects）
 
-当你只需要“追加技能/状态效果数据”时，可以使用 `mod.data`：
+当你只需要“追加技能/状态/场地效果数据”时，可以使用 `mod.data`：
 
 ```ts
 const mod: AtbMod = {
@@ -146,6 +146,10 @@ const mod: AtbMod = {
       mode: 'append',
       items: [/* StatusEffect[] */],
     },
+    fieldEffects: {
+      mode: 'append',
+      items: [/* FieldEffectDefinition[] */],
+    },
   },
   setup() {
     // 可选：没有运行期扩展也可以留空
@@ -158,7 +162,7 @@ const mod: AtbMod = {
 - 仅支持 `mode: 'append'`，不允许 replace。
 - 合并顺序严格跟随 `dependsOn + order` 的排序结果。
 - 数据注入在引擎创建前完成，角色模板校验和技能查找会看到 mod 数据。
-- 若角色模板引用了 mod data 技能但 mod 被关闭，该技能会被忽略并在控制台警告；若角色最终技能列表为空仍会报错。
+- 若角色模板引用了 mod data 技能/场地效果但 mod 被关闭，对应数据不会注入（技能引用会被忽略并在控制台警告）。
 - 如果你只做数据追加，可以不注册任何运行期扩展点。
 
 ---
@@ -429,6 +433,7 @@ payload: {
 
 ## 10. 参考示例
 
+- `src/mods/builtInMods/fieldEffect/`（真实场地内容示例：data + custom executor）
 - `src/mods/examples/demo-custom-effect/`
 - `src/mods/examples/demo-command-rule/`
 - `src/mods/examples/demo-tick-system/`
