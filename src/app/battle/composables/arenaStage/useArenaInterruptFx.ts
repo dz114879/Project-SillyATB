@@ -6,11 +6,15 @@ import {
 } from 'vue'
 
 import type { Character } from '@/domain/battle/types'
+import type { BattleEngine } from '@/engine/battleEngine'
 
-const INTERRUPT_TEXT_DURATION_MS = 1200
+const INTERRUPT_TEXT_DURATION_MS = 1400
 const INTERRUPT_THROTTLE_MS = 260
 
+export type InterruptFxTextType = 'interrupted' | 'critical' | 'evaded'
+
 export interface InterruptFxState {
+  textType: InterruptFxTextType
   textKey: number
   showText: boolean
   cooldownUntil: number
@@ -20,10 +24,12 @@ export interface InterruptFxState {
 export interface UseArenaInterruptFxOptions {
   allyParticipant: Ref<Character | null>
   enemyParticipant: Ref<Character | null>
+  engine: Ref<BattleEngine | null>
 }
 
 function createInterruptFxState(): InterruptFxState {
   return {
+    textType: 'interrupted',
     textKey: 0,
     showText: false,
     cooldownUntil: 0,
@@ -67,7 +73,7 @@ export function useArenaInterruptFx(options: UseArenaInterruptFxOptions) {
     return role === 'ally' ? allyInterruptFx : enemyInterruptFx
   }
 
-  function triggerInterruptFx(role: 'ally' | 'enemy'): void {
+  function triggerInterruptFx(role: 'ally' | 'enemy', textType: InterruptFxTextType): void {
     const state = getInterruptFxState(role)
     const now = Date.now()
 
@@ -75,6 +81,7 @@ export function useArenaInterruptFx(options: UseArenaInterruptFxOptions) {
       return
     }
 
+    state.textType = textType
     state.cooldownUntil = now + INTERRUPT_THROTTLE_MS
 
     clearInterruptTimers(state)
@@ -97,6 +104,77 @@ export function useArenaInterruptFx(options: UseArenaInterruptFxOptions) {
       state.textTimerId = null
     }, INTERRUPT_TEXT_DURATION_MS)
   }
+
+  const resolveFxRoleByTargetId = (targetId: number | null): 'ally' | 'enemy' | null => {
+    if (typeof targetId !== 'number') {
+      return null
+    }
+
+    if (options.allyParticipant.value?.id === targetId) {
+      return 'ally'
+    }
+
+    if (options.enemyParticipant.value?.id === targetId) {
+      return 'enemy'
+    }
+
+    return null
+  }
+
+  const resolveHookTargetId = (payload: { event: { targetIds?: number[] }; metadata?: Record<string, unknown> }): number | null => {
+    const metadataTargetId = payload.metadata?.targetId
+
+    if (typeof metadataTargetId === 'number') {
+      return metadataTargetId
+    }
+
+    const eventTargetId = payload.event.targetIds?.[0]
+
+    return typeof eventTargetId === 'number' ? eventTargetId : null
+  }
+
+  const triggerFxByTargetId = (targetId: number | null, textType: InterruptFxTextType): void => {
+    const role = resolveFxRoleByTargetId(targetId)
+
+    if (!role) {
+      return
+    }
+
+    triggerInterruptFx(role, textType)
+  }
+
+  let unbindHooks: Array<() => void> = []
+
+  const releaseHooks = () => {
+    unbindHooks.forEach((unbind) => {
+      unbind()
+    })
+
+    unbindHooks = []
+  }
+
+  const stopEngineWatch = watch(
+    () => options.engine.value,
+    (engine) => {
+      releaseHooks()
+
+      if (!engine) {
+        return
+      }
+
+      unbindHooks = [
+        engine.onHook('onCritical', (context) => {
+          triggerFxByTargetId(resolveHookTargetId(context), 'critical')
+        }),
+        engine.onHook('onAttackMiss', (context) => {
+          triggerFxByTargetId(resolveHookTargetId(context), 'evaded')
+        }),
+      ]
+    },
+    {
+      immediate: true,
+    },
+  )
 
   watch(
     [
@@ -130,7 +208,7 @@ export function useArenaInterruptFx(options: UseArenaInterruptFxOptions) {
         Boolean(prevAllyInterrupted),
         Boolean(allyInterrupted),
       )) {
-        triggerInterruptFx('ally')
+        triggerInterruptFx('ally', 'interrupted')
       }
 
       if (shouldTriggerInterruptFx(
@@ -139,12 +217,14 @@ export function useArenaInterruptFx(options: UseArenaInterruptFxOptions) {
         Boolean(prevEnemyInterrupted),
         Boolean(enemyInterrupted),
       )) {
-        triggerInterruptFx('enemy')
+        triggerInterruptFx('enemy', 'interrupted')
       }
     },
   )
 
   onBeforeUnmount(() => {
+    stopEngineWatch()
+    releaseHooks()
     clearInterruptTimers(allyInterruptFx)
     clearInterruptTimers(enemyInterruptFx)
   })

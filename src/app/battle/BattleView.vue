@@ -7,7 +7,11 @@ import {
   type ComponentPublicInstance,
 } from 'vue'
 
-import { TARGET_RANGE_MIN } from '@/domain/battle/constants'
+import {
+  TARGET_RANGE_MAX,
+  TARGET_RANGE_MIN,
+  TARGET_RANGE_STEP,
+} from '@/domain/battle/constants'
 import type {
   IssueCommandPayload,
   SkillId,
@@ -356,6 +360,8 @@ const {
 
 useBattleHotkeys({
   settingsValues,
+  openOverlayByHotkey: (type) => openOverlay(type),
+  adjustAllyTargetRangeByDelta: handleHotkeyAdjustAllyTargetRangeByDelta,
   isOverlayOpen,
   player: allyParticipant,
   participants,
@@ -414,6 +420,33 @@ function handleAllyTargetRangeChange(nextRange: number): void {
   }
 
   battleStore.setParticipantTargetRange(allyParticipant.value.id, nextRange)
+}
+
+function handleHotkeyAdjustAllyTargetRangeByDelta(delta: number): void {
+  if (!allyParticipant.value || !Number.isFinite(delta)) {
+    return
+  }
+
+  const snappedDelta = Math.round(delta / TARGET_RANGE_STEP) * TARGET_RANGE_STEP
+
+  if (!Number.isFinite(snappedDelta) || snappedDelta === 0) {
+    return
+  }
+
+  const nextRange = Math.min(
+    TARGET_RANGE_MAX,
+    Math.max(
+      TARGET_RANGE_MIN,
+      Math.round((allyParticipant.value.targetRange + snappedDelta) / TARGET_RANGE_STEP) * TARGET_RANGE_STEP,
+    ),
+  )
+
+  handleAllyTargetRangeChange(nextRange)
+  battleStore.appendSystemLog(
+    t('distance.targetRangeValue', {
+      value: nextRange.toFixed(0),
+    }),
+  )
 }
 
 function handleAutoTargetFallback(payload: { message: string }): void {
@@ -566,6 +599,7 @@ function handleDrawerBackdropClick(): void {
         :field-state="fieldState"
         :ally-participant="allyParticipant"
         :enemy-participant="enemyParticipant"
+        :engine="engine"
         :battle-distance="battleDistance"
         :settings-values="settingsValues"
         :participants="participants"
@@ -604,6 +638,7 @@ function handleDrawerBackdropClick(): void {
       :field-state="fieldState"
       :ally-participant="allyParticipant"
       :enemy-participant="enemyParticipant"
+      :engine="engine"
       :battle-distance="battleDistance"
       :settings-values="settingsValues"
       :participants="participants"

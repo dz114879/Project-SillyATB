@@ -11,6 +11,7 @@ import {
   readCastSessionEffectPayload,
   resolvePendingCastSessionEffectTarget,
 } from '../castSession/effectBridge'
+import { resolveSkillByCastMode } from './skillEffect/shared'
 import {
   collectStatusDirectEffectMultiplier,
   resolveEventEffectiveTags,
@@ -87,21 +88,93 @@ export const handleDamageApplyEvent: BattleEventHandler = (event, context) => {
     }
   }
 
+  const hitRateBonus = readNumericPayload(event.payload, 'hitRateBonus', 0)
+  const forceHit = event.payload?.forceHit === true
+  const castSession = castSessionPayload
+    ? context.getCastSession(castSessionPayload.castSessionId)
+    : null
+  const castMode = castSession?.castMode ?? 'normal'
+  const skill = event.skillId
+    ? resolveSkillByCastMode(attacker, event.skillId, castMode)
+    : null
+  const effect = castSessionPayload && skill
+    ? skill.effects.find((entry) => entry.id === castSessionPayload.effectId) ?? null
+    : null
+  const attackOutcome = context.evaluateAttackOutcome({
+    event,
+    participants: context.participants,
+    attacker,
+    target,
+    skill,
+    effect,
+    hitRateBonus,
+    forceHit,
+    getSettingValue: context.getSettingValue,
+  })
+
+  if (attackOutcome?.evaded) {
+    context.appendSystemLog(`${target.name} 闪避了 ${attacker.name} 的攻击。`)
+    context.emitHook('onAttackMiss', event, {
+      attackerId: attacker.id,
+      targetId: target.id,
+      attackOutcome: attackOutcome.metadata,
+    })
+
+    if (castSessionPayload) {
+      resolvePendingCastSessionEffectTarget(event, context, castSessionPayload, {
+        targetId: target.id,
+        success: false,
+        error: {
+          code: 'evaded',
+          detail: `${target.name} 闪避了攻击。`,
+        },
+      })
+    }
+
+    return {
+      metadata: {
+        evaded: true,
+        hitRateBonus,
+        attackOutcome: attackOutcome.metadata,
+      },
+    }
+  }
+
   const configuredBasePower = readNumericPayload(event.payload, 'basePower', 0)
   const compatibleBasePower = readNumericPayload(event.payload, 'power', configuredBasePower)
   const scalingFormula = readStringPayload(event.payload, 'scalingFormula')
   const effectiveTags = resolveEventEffectiveTags(event, context.participants)
-  const outgoingMultiplier = collectStatusDirectEffectMultiplier({
+  let outgoingMultiplier = collectStatusDirectEffectMultiplier({
     participant: attacker,
     affect: 'damage',
     appliesTo: 'outgoing',
     effectiveTags,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
+  const isCritical = attackOutcome?.critical === true
+  const criticalMultiplier = isCritical
+    ? (typeof attackOutcome.outgoingMultiplier === 'number' && Number.isFinite(attackOutcome.outgoingMultiplier)
+        ? attackOutcome.outgoingMultiplier
+        : 2)
+    : 1
+
+  if (isCritical) {
+    outgoingMultiplier *= criticalMultiplier
+    context.emitHook('onCritical', event, {
+      attackerId: attacker.id,
+      targetId: target.id,
+      outgoingMultiplier: criticalMultiplier,
+      attackOutcome: attackOutcome?.metadata,
+    })
+  }
   const incomingMultiplier = collectStatusDirectEffectMultiplier({
     participant: target,
     affect: 'damage',
     appliesTo: 'incoming',
     effectiveTags,
+    fieldState: context.getFieldState(),
+    getSettingValue: context.getSettingValue,
   })
   const damageResult = calcDamageV2({
     attacker,
@@ -211,6 +284,9 @@ export const handleDamageApplyEvent: BattleEventHandler = (event, context) => {
 
   return {
     metadata: {
+      attackOutcome: attackOutcome?.metadata,
+      critical: isCritical,
+      hitRateBonus,
       damage,
       targetId: target.id,
       interruptMode,

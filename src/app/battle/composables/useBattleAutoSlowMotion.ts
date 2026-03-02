@@ -17,8 +17,10 @@ import {
   readBooleanSetting,
   readNumberSetting,
   readStringSetting,
+  getSettingDefinition,
 } from '../configs/battleSettingsCatalog'
 import { hasAvailableSkill } from './skillAvailability'
+import { BULLET_TIME_DEFAULTS, BULLET_TIME_SETTING_IDS } from '@/mods/builtInMods/bulletTime/settings'
 
 interface BattleAutoSlowMotionUiState {
   isSlowMotionEnabled: boolean
@@ -53,8 +55,18 @@ export function useBattleAutoSlowMotion(options: UseBattleAutoSlowMotionOptions)
 
   const currentTick = computed(() => options.runtimeSnapshot.value?.currentTick ?? 0)
 
+  const isBulletTimeModRegistered = getSettingDefinition(BULLET_TIME_SETTING_IDS.enabled) !== null
+
   const isBulletTimeAllowed = computed(() => {
-    return readBooleanSetting(options.settingsValues.value, 'gameplay.allowBulletTime', true)
+    if (!isBulletTimeModRegistered) {
+      return false
+    }
+
+    return readBooleanSetting(
+      options.settingsValues.value,
+      BULLET_TIME_SETTING_IDS.enabled,
+      BULLET_TIME_DEFAULTS.enabled,
+    )
   })
 
   const isAutoBulletTimeEnabled = computed(() => {
@@ -62,14 +74,18 @@ export function useBattleAutoSlowMotion(options: UseBattleAutoSlowMotionOptions)
       return false
     }
 
-    return readBooleanSetting(options.settingsValues.value, 'gameplay.autoBulletTimeWhenReady', false)
+    return readBooleanSetting(
+      options.settingsValues.value,
+      BULLET_TIME_SETTING_IDS.autoWhenReady,
+      BULLET_TIME_DEFAULTS.autoWhenReady,
+    )
   })
 
   const autoBulletTimeMode = computed<'untilCast' | 'untilCastOrTimeout'>(() => {
     const rawMode = readStringSetting(
       options.settingsValues.value,
-      'gameplay.autoBulletTimeMode',
-      'untilCast',
+      BULLET_TIME_SETTING_IDS.autoMode,
+      BULLET_TIME_DEFAULTS.autoMode,
     )
 
     return resolveAutoBulletTimeMode(rawMode)
@@ -81,8 +97,8 @@ export function useBattleAutoSlowMotion(options: UseBattleAutoSlowMotionOptions)
       Math.round(
         readNumberSetting(
           options.settingsValues.value,
-          'gameplay.autoBulletTimeMaxDurationTick',
-          20,
+          BULLET_TIME_SETTING_IDS.autoMaxDurationTick,
+          BULLET_TIME_DEFAULTS.autoMaxDurationTick,
         ),
       ),
     )

@@ -55,7 +55,7 @@ export const BUILTIN_ENEMY_CHARACTER_TEMPLATES: EnemyCharacterTemplate[] = [
       SPD: 65,
       ATK: 20,
       DEF: 120,
-      AGI: 70,
+      AGI: 20,
       HIT: 90,
       reach: 50,
       moveSpeed: 80,

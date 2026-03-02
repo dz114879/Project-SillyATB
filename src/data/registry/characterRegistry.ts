@@ -25,7 +25,9 @@ import {
   assertUniqueIds,
   assertUniqueStrings,
   cloneValue,
+  DEFAULT_MISSING_DISPLAY_NAME,
   mergeBuiltinWithCustom,
+  normalizeDisplayName,
   normalizeCustomDataBlock,
 } from './validators'
 
@@ -42,12 +44,6 @@ function createDefaultCharacterAssets(characterId: number): CharacterAssets {
 function validateTemplateSkills(template: CharacterTemplateBase): void {
   assertUniqueStrings(template.skillIds, `角色 ${template.id} 的 skillIds`)
 
-  for (const skillId of template.skillIds) {
-    if (!getSkillById(skillId)) {
-      throw new Error(`[registry] 角色 ${template.id} 引用了不存在的技能: ${skillId}`)
-    }
-  }
-
   if (!template.entryAutoCastSkillIds) {
     return
   }
@@ -56,7 +52,7 @@ function validateTemplateSkills(template: CharacterTemplateBase): void {
 
   for (const skillId of template.entryAutoCastSkillIds) {
     if (!getSkillById(skillId)) {
-      throw new Error(`[registry] 角色 ${template.id} 的 entryAutoCastSkillIds 引用了不存在的技能: ${skillId}`)
+      console.warn(`[registry] 角色 ${template.id} 的 entryAutoCastSkillIds 引用了不存在的技能: ${skillId}。`)
     }
   }
 }
@@ -72,7 +68,11 @@ function createCharacterFromTemplate(template: CharacterTemplateBase): Character
 
   return {
     id: template.id,
-    name: template.name,
+    name: normalizeDisplayName(
+      template.name,
+      `角色 ${template.id}（${template.role}）`,
+      DEFAULT_MISSING_DISPLAY_NAME,
+    ),
     role: template.role,
     assets,
     flavorDescription: template.flavorDescription ?? '',
@@ -95,9 +95,10 @@ function createCharacterFromTemplate(template: CharacterTemplateBase): Character
     isInvincible: false,
     cooldownMap: {},
     recoveryRemainingTick: 0,
-    skillList: createSkillLoadout(template.skillIds as SkillId[]),
+    skillList: createSkillLoadout(template.skillIds as SkillId[], `角色 ${template.id}`),
     entryAutoCastSkillIds: [...(template.entryAutoCastSkillIds ?? [])],
     currentCommand: null,
+    dialogueBubble: template.dialogueBubble ? cloneValue(template.dialogueBubble) : undefined,
     castSessionId: null,
     statusEffects: [],
     ai: normalizedAi,
@@ -151,13 +152,35 @@ function buildCharacterTemplates(): {
   }
 }
 
-const characterTemplates = buildCharacterTemplates()
+let cachedCharacterTemplates: {
+  allies: AllyCharacterTemplate[]
+  enemies: EnemyCharacterTemplate[]
+} | null = null
+let cachedDefaultParticipants: Character[] | null = null
 
-const defaultParticipants = [
-  ...characterTemplates.allies.map((template) => createCharacterFromTemplate(template)),
-  ...characterTemplates.enemies.map((template) => createCharacterFromTemplate(template)),
-]
+function getCharacterTemplates(): {
+  allies: AllyCharacterTemplate[]
+  enemies: EnemyCharacterTemplate[]
+} {
+  if (!cachedCharacterTemplates) {
+    cachedCharacterTemplates = buildCharacterTemplates()
+  }
+
+  return cachedCharacterTemplates
+}
+
+function getDefaultParticipants(): Character[] {
+  if (!cachedDefaultParticipants) {
+    const characterTemplates = getCharacterTemplates()
+    cachedDefaultParticipants = [
+      ...characterTemplates.allies.map((template) => createCharacterFromTemplate(template)),
+      ...characterTemplates.enemies.map((template) => createCharacterFromTemplate(template)),
+    ]
+  }
+
+  return cachedDefaultParticipants
+}
 
 export function createDefaultParticipants(): Character[] {
-  return cloneValue(defaultParticipants)
+  return cloneValue(getDefaultParticipants())
 }

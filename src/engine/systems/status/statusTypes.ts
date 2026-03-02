@@ -1,11 +1,14 @@
 import type {
   BattleLogMeta,
   Character,
+  FieldState,
   StatusEffect,
   StatusEffectId,
   StatusExpireReason,
   StatusOnExpireTrigger,
 } from '../../../domain/battle/types'
+import type { BattleSettingValue } from '@/domain/settings/types'
+import type { EffectSourceInstance } from '../effects/effectSources'
 
 export type StatusDecayReason = Exclude<StatusExpireReason, 'removed'>
 
@@ -17,7 +20,7 @@ export interface StatusDecayEntry {
 
 export interface StatusPeriodicExecutionEntry {
   participant: Character
-  statusEffect: StatusEffect
+  source: EffectSourceInstance
   effect: 'damage' | 'heal'
   value: number
   previousHP: number
@@ -30,6 +33,8 @@ export interface TickStatusEffectsContext {
 
 export interface ExecutePeriodicStatusEffectsContext {
   participants: Character[]
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface ConsumeActionStatusEffectsContext {
@@ -47,6 +52,8 @@ export interface ApplyStatusEffectContext {
   statusEffect: StatusEffect
   sourceCharacterId: number
   respectImmunity?: boolean
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface ApplyStatusEffectExactContext extends ApplyStatusEffectContext {

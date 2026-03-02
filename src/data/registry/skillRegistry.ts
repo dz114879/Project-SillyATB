@@ -13,6 +13,7 @@ import {
   assertUniqueIds,
   cloneValue,
   mergeBuiltinWithCustom,
+  normalizeDisplayName,
   normalizeCustomDataBlock,
 } from './validators'
 
@@ -20,6 +21,9 @@ interface SkillRegistryBuildResult {
   library: Record<SkillId, Skill>
   allIds: SkillId[]
 }
+
+let modSkillExtensions: Skill[] = []
+let cachedSkillRegistry: SkillRegistryBuildResult | null = null
 
 function buildBuiltinSkills(): Skill[] {
   return COMMON_SKILL_IDS.map((skillId) => {
@@ -37,14 +41,25 @@ function buildSkillRegistry(): SkillRegistryBuildResult {
   const builtinSkills = buildBuiltinSkills()
   const normalizedCustomBlock = normalizeCustomDataBlock(customSkills, 'src/customData/skills.ts')
   const mergedSkills = mergeBuiltinWithCustom(builtinSkills, normalizedCustomBlock)
+  const mergedWithMods = [
+    ...mergedSkills,
+    ...cloneValue(modSkillExtensions),
+  ]
 
-  assertUniqueIds(mergedSkills, '技能库')
-  validateSkillLibrary(mergedSkills)
+  assertUniqueIds(mergedWithMods, '技能库')
+  validateSkillLibrary(mergedWithMods)
 
   const library: Record<SkillId, Skill> = {}
 
-  for (const skill of mergedSkills) {
-    library[skill.id] = cloneValue(skill)
+  for (const skill of mergedWithMods) {
+    const normalizedSkill = cloneValue(skill)
+
+    normalizedSkill.name = normalizeDisplayName(
+      normalizedSkill.name,
+      `技能 ${normalizedSkill.id}`,
+    )
+
+    library[normalizedSkill.id] = normalizedSkill
   }
 
   return {
@@ -53,34 +68,50 @@ function buildSkillRegistry(): SkillRegistryBuildResult {
   }
 }
 
-const skillRegistry = buildSkillRegistry()
+function getSkillRegistry(): SkillRegistryBuildResult {
+  if (!cachedSkillRegistry) {
+    cachedSkillRegistry = buildSkillRegistry()
+  }
+
+  return cachedSkillRegistry
+}
+
+export function setModSkillExtensions(skills: Skill[]): void {
+  modSkillExtensions = cloneValue(skills)
+  cachedSkillRegistry = null
+}
 
 export function getSkillById(skillId: SkillId): Skill | null {
-  const skill = skillRegistry.library[skillId]
+  const skill = getSkillRegistry().library[skillId]
   return skill ? cloneValue(skill) : null
 }
 
 export function getAllSkillIds(): SkillId[] {
-  return [...skillRegistry.allIds]
+  return [...getSkillRegistry().allIds]
 }
 
-export function createSkillLoadout(skillIds: SkillId[]): Skill[] {
+export function createSkillLoadout(skillIds: SkillId[], sourceLabel = '角色'): Skill[] {
   const loadout: Skill[] = []
   const seen = new Set<SkillId>()
 
   for (const skillId of skillIds) {
     if (seen.has(skillId)) {
-      throw new Error(`角色技能配置存在重复 skillId: ${skillId}`)
+      throw new Error(`[registry] ${sourceLabel} 的技能配置存在重复 skillId: ${skillId}`)
     }
 
     const skill = getSkillById(skillId)
 
     if (!skill) {
-      throw new Error(`未找到技能定义: ${skillId}`)
+      console.warn(`[registry] ${sourceLabel} 引用了不存在的技能: ${skillId}，已忽略。`)
+      continue
     }
 
     loadout.push(skill)
     seen.add(skillId)
+  }
+
+  if (loadout.length === 0) {
+    throw new Error(`[registry] ${sourceLabel} 的技能列表为空，无法创建角色。`)
   }
 
   return loadout

@@ -67,6 +67,11 @@ npm run type-check
 ### Mod 作者文档
 
 - [modder_docs/mod-system-v1.md](modder_docs/mod-system-v1.md)
+- Built-in Mods：
+  - [built-in-mods-docs/field-effect.md](modder_docs/built-in-mods-docs/field-effect.md)
+  - [built-in-mods-docs/dodge-and-crit.md](modder_docs/built-in-mods-docs/dodge-and-crit.md)
+  - [built-in-mods-docs/dialogue-bubble.md](modder_docs/built-in-mods-docs/dialogue-bubble.md)
+  - [built-in-mods-docs/bullet-time.md](modder_docs/built-in-mods-docs/bullet-time.md)
 
 ---
 

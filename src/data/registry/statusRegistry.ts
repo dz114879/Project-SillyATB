@@ -12,6 +12,7 @@ import {
   assertUniqueIds,
   cloneValue,
   mergeBuiltinWithCustom,
+  normalizeDisplayName,
   normalizeCustomDataBlock,
 } from './validators'
 
@@ -19,6 +20,9 @@ interface StatusRegistryBuildResult {
   library: Record<StatusEffectId, StatusEffect>
   allIds: StatusEffectId[]
 }
+
+let modStatusEffectExtensions: StatusEffect[] = []
+let cachedStatusRegistry: StatusRegistryBuildResult | null = null
 
 function buildBuiltinStatusEffects(): StatusEffect[] {
   return COMMON_STATUS_EFFECT_IDS.map((statusEffectId) => {
@@ -36,13 +40,24 @@ function buildStatusRegistry(): StatusRegistryBuildResult {
   const builtinStatusEffects = buildBuiltinStatusEffects()
   const normalizedCustomBlock = normalizeCustomDataBlock(customStatusEffects, 'src/customData/statusEffects.ts')
   const mergedStatusEffects = mergeBuiltinWithCustom(builtinStatusEffects, normalizedCustomBlock)
+  const mergedWithMods = [
+    ...mergedStatusEffects,
+    ...cloneValue(modStatusEffectExtensions),
+  ]
 
-  assertUniqueIds(mergedStatusEffects, '状态库')
+  assertUniqueIds(mergedWithMods, '状态库')
 
   const library: Record<StatusEffectId, StatusEffect> = {}
 
-  for (const statusEffect of mergedStatusEffects) {
-    library[statusEffect.id] = cloneValue(statusEffect)
+  for (const statusEffect of mergedWithMods) {
+    const normalizedStatusEffect = cloneValue(statusEffect)
+
+    normalizedStatusEffect.name = normalizeDisplayName(
+      normalizedStatusEffect.name,
+      `状态 ${normalizedStatusEffect.id}`,
+    )
+
+    library[normalizedStatusEffect.id] = normalizedStatusEffect
   }
 
   return {
@@ -51,13 +66,24 @@ function buildStatusRegistry(): StatusRegistryBuildResult {
   }
 }
 
-const statusRegistry = buildStatusRegistry()
+function getStatusRegistry(): StatusRegistryBuildResult {
+  if (!cachedStatusRegistry) {
+    cachedStatusRegistry = buildStatusRegistry()
+  }
+
+  return cachedStatusRegistry
+}
+
+export function setModStatusEffectExtensions(statusEffects: StatusEffect[]): void {
+  modStatusEffectExtensions = cloneValue(statusEffects)
+  cachedStatusRegistry = null
+}
 
 export function getStatusEffectById(statusEffectId: StatusEffectId): StatusEffect | null {
-  const statusEffect = statusRegistry.library[statusEffectId]
+  const statusEffect = getStatusRegistry().library[statusEffectId]
   return statusEffect ? cloneValue(statusEffect) : null
 }
 
 export function getAllStatusEffectIds(): StatusEffectId[] {
-  return [...statusRegistry.allIds]
+  return [...getStatusRegistry().allIds]
 }

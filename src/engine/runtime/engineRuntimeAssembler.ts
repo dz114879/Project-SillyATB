@@ -47,6 +47,7 @@ import {
   type EnemyAiRuntime,
 } from './enemyAiRuntime'
 import type { CustomEffectExecutorRegistry } from '@/mods/runtime/registry/customEffectExecutorRegistry'
+import type { AttackOutcomeEvaluator } from '@/mods/runtime/registry/attackOutcomeRuleRegistry'
 import type {
   CommandValidationResult,
   ValidateCommandContext,
@@ -58,6 +59,7 @@ interface CreateEngineRuntimeAssemblerOptions {
   eventQueue: EventQueue
   getSettingValue: (settingId: string) => BattleSettingValue | undefined
   customEffectExecutorRegistry: CustomEffectExecutorRegistry
+  evaluateAttackOutcome: AttackOutcomeEvaluator
   validateCommand: (
     context: ValidateCommandContext,
     options?: ValidateCommandOptions,
@@ -126,6 +128,8 @@ export function createEngineRuntimeAssembler(options: CreateEngineRuntimeAssembl
     getParticipants: () => options.stateRuntime.getState().participants,
     getParticipantById: options.stateRuntime.getParticipantById,
     appendSystemLog: options.stateRuntime.appendSystemLog,
+    getFieldState: options.stateRuntime.getFieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   const expiredStatusRuntime = createExpiredStatusRuntime({
@@ -142,6 +146,8 @@ export function createEngineRuntimeAssembler(options: CreateEngineRuntimeAssembl
     getParticipantById: options.stateRuntime.getParticipantById,
     appendSystemLog: options.stateRuntime.appendSystemLog,
     handleExpiredStatuses: expiredStatusRuntime.handleExpiredStatuses,
+    getFieldState: options.stateRuntime.getFieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   const eventQueueRuntime = createEventQueueRuntime({
@@ -174,12 +180,15 @@ export function createEngineRuntimeAssembler(options: CreateEngineRuntimeAssembl
     cancelCastSessionsByCaster: castSessionAdapter.cancelCastSessionsByCaster,
     validateCommand: options.validateCommand,
     customEffectExecutorRegistry: options.customEffectExecutorRegistry,
+    evaluateAttackOutcome: options.evaluateAttackOutcome,
   })
 
   const debugStatModifierRuntime = createDebugStatModifierRuntime({
     getParticipants: () => options.stateRuntime.getState().participants,
     getParticipantById: options.stateRuntime.getParticipantById,
     appendSystemLog: options.stateRuntime.appendSystemLog,
+    getFieldState: options.stateRuntime.getFieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   return {

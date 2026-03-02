@@ -13,9 +13,11 @@ Mod System v1 是**本地构建期能力**：
   - Manifest 校验
   - 依赖 + 排序
   - setup / teardown 生命周期
+  - Mod data 追加技能/状态效果/场地效果（append-only）
   - custom effect executor 扩展
   - command rule 扩展
   - tick system 扩展
+  - attack outcome rule（命中/暴击/闪避）扩展
 - ❌ 不支持：
   - 远程下载
   - 热更新
@@ -29,8 +31,15 @@ Mod System v1 是**本地构建期能力**：
 2. 新建 `index.ts`，导出一个 `AtbMod`（推荐 `default export`）
 3. 填写 `manifest`（`id/version/apiVersion` 必填）
 4. 在 `setup(context)` 中调用注册 API
-5. 运行 `npm run type-check`
-6. 启动 `npm run dev`，观察控制台与系统日志中的 `[mod-loader]` / `[mod-runtime]` / `[mods]`
+5. 在 `src/mods/enabledMods.ts` 中导入并加入 `enabledMods`（如有设置项，合并到 `enabledModSettings`）
+6. 运行 `npm run type-check`
+7. 启动 `npm run dev`，观察控制台与系统日志中的 `[mod-loader]` / `[mod-runtime]` / `[mods]`
+
+补充说明（启用与设置注入）：
+
+- `enabledMods` 是 **显式白名单**，只有加入列表的 mod 才会被引擎加载。
+- `enabledModSettings` 会被合并进设置目录（`battleSettings.catalog.ts`），用于在 UI 中展示 mod 设置项。
+- 从 `enabledMods` 移除 mod 后，对应设置不会继续保留。
 
 最小模板：
 
@@ -121,6 +130,43 @@ interface ModManifest {
 
 ---
 
+### 2.4 Mod data 扩展（skills/statusEffects/fieldEffects）
+
+当你只需要“追加技能/状态/场地效果数据”时，可以使用 `mod.data`：
+
+```ts
+const mod: AtbMod = {
+  manifest: { /* ... */ },
+  data: {
+    skills: {
+      mode: 'append',
+      items: [/* Skill[] */],
+    },
+    statusEffects: {
+      mode: 'append',
+      items: [/* StatusEffect[] */],
+    },
+    fieldEffects: {
+      mode: 'append',
+      items: [/* FieldEffectDefinition[] */],
+    },
+  },
+  setup() {
+    // 可选：没有运行期扩展也可以留空
+  },
+}
+```
+
+规则说明：
+
+- 仅支持 `mode: 'append'`，不允许 replace。
+- 合并顺序严格跟随 `dependsOn + order` 的排序结果。
+- 数据注入在引擎创建前完成，角色模板校验和技能查找会看到 mod 数据。
+- 若角色模板引用了 mod data 技能/场地效果但 mod 被关闭，对应数据不会注入（技能引用会被忽略并在控制台警告）。
+- 如果你只做数据追加，可以不注册任何运行期扩展点。
+
+---
+
 ## 3. setup API（ModSetupContext）
 
 ```ts
@@ -132,6 +178,7 @@ interface ModSetupContext {
   registerCustomEffectExecutor(executorId, executor, options?)
   registerCommandRule(ruleId, rule, options?)
   registerTickSystem(systemId, system, options?)
+  registerAttackOutcomeRule(ruleId, rule, options?)
 }
 ```
 
@@ -301,7 +348,44 @@ context.registerTickSystem('demo.tick-log', ({ currentTick, participants, append
 
 ---
 
-## 7. 全局场地效果（FieldState）建议写法
+## 7. 扩展点 4：Attack Outcome（命中/暴击/闪避）
+
+Attack Outcome 规则用于在 `DamageApply` 阶段决定命中结果：
+
+- 返回 `evaded: true`：目标闪避，伤害不结算
+- 返回 `critical: true`：暴击，`outgoingMultiplier` 会在 DEF 扣减前乘入 m2
+- 返回 `null/undefined`：放行给后续规则或回到默认命中
+
+注册示例：
+
+```ts
+context.registerAttackOutcomeRule('demo.hit-agi', ({ attacker, target, forceHit }) => {
+  if (forceHit) {
+    return null
+  }
+
+  const diff = attacker.computedStats.HIT - target.computedStats.AGI
+
+  if (diff < 0) {
+    return { evaded: true, metadata: { diff } }
+  }
+
+  if (diff > 0) {
+    return { critical: true, outgoingMultiplier: 2, metadata: { diff } }
+  }
+
+  return null
+})
+```
+
+执行语义：
+
+- evaluator 按注册顺序执行规则，**第一个返回非 null 结果即停止**
+- rule 抛错会记录日志并跳过该 rule
+
+---
+
+## 8. 全局场地效果（FieldState）建议写法
 
 在 custom executor 中通过 `payload.context` 操作：
 
@@ -315,17 +399,17 @@ context.registerTickSystem('demo.tick-log', ({ currentTick, participants, append
 { replaced: boolean; previous: FieldState | null }
 ```
 
-建议 payload 结构：
+建议 payload 结构（优先使用 `effectId`，名称/图标/描述从 registry 读取）：
 
 ```ts
 payload: {
-  fieldId: 'emerald_domain',
-  fieldName: '翡翠领域',
-  iconId: 'emerald_domain',
+  effectId: 'emerald_domain',
   durationType: 'tick', // 或 'infinite'
   remaining: 4,
 }
 ```
+
+> 兼容提示：旧字段 `fieldId/fieldName/iconId` 仍能被识别，但会逐步迁移为 `effectId`。
 
 图标资源建议：
 
@@ -334,7 +418,7 @@ payload: {
 
 ---
 
-## 8. 推荐调试清单（给 Agent）
+## 9. 推荐调试清单（给 Agent）
 
 1. 看控制台：`[mod-loader]` / `[mod-runtime]`
 2. 看战斗日志：`[mods] ...`
@@ -347,8 +431,9 @@ payload: {
 
 ---
 
-## 9. 参考示例
+## 10. 参考示例
 
+- `src/mods/builtInMods/fieldEffect/`（真实场地内容示例：data + custom executor）
 - `src/mods/examples/demo-custom-effect/`
 - `src/mods/examples/demo-command-rule/`
 - `src/mods/examples/demo-tick-system/`
@@ -356,9 +441,9 @@ payload: {
 
 ---
 
-## 10. AI Coding Agent 专用执行模板
+## 11. 执行模板
 
-在自动生成 Mod 时，建议按以下顺序执行：
+在生成 Mod 时，建议按以下顺序执行：
 
 1. 生成目录与 `index.ts`
 2. 生成 manifest（唯一 `id`）

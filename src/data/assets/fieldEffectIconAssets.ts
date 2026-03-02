@@ -1,5 +1,5 @@
 import { assetManifest } from '@/customData/assets'
-import type { FieldStateId } from '@/domain/battle/types'
+import type { FieldEffectId } from '@/domain/battle/types'
 
 import { normalizeAssetUrl } from './assetUrl'
 
@@ -158,17 +158,17 @@ function normalizeFieldEffectIconId(fieldEffectIconId: string | null | undefined
   return normalizedFieldEffectIconId.length > 0 ? normalizedFieldEffectIconId : null
 }
 
-export function resolveFieldEffectIcon(fieldStateId: FieldStateId, iconId?: string | null): string | null {
+export function resolveFieldEffectIcon(fieldEffectId: FieldEffectId | null | undefined, iconId?: string | null): string | null {
   const normalizedIconId = normalizeFieldEffectIconId(iconId)
 
   if (normalizedIconId && FIELD_EFFECT_ICON_ASSETS[normalizedIconId]) {
     return FIELD_EFFECT_ICON_ASSETS[normalizedIconId]
   }
 
-  const normalizedFieldStateId = normalizeFieldEffectIconId(fieldStateId)
+  const normalizedFieldEffectId = normalizeFieldEffectIconId(fieldEffectId)
 
-  if (normalizedFieldStateId && FIELD_EFFECT_ICON_ASSETS[normalizedFieldStateId]) {
-    return FIELD_EFFECT_ICON_ASSETS[normalizedFieldStateId]
+  if (normalizedFieldEffectId && FIELD_EFFECT_ICON_ASSETS[normalizedFieldEffectId]) {
+    return FIELD_EFFECT_ICON_ASSETS[normalizedFieldEffectId]
   }
 
   return DEFAULT_FIELD_EFFECT_ICON_URL

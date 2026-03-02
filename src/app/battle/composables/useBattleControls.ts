@@ -12,8 +12,12 @@ import {
   type BattleControlAction,
   type BattleControlItem,
 } from '../configs/battleUi.config'
-import { readBooleanSetting } from '../configs/battleSettingsCatalog'
+import {
+  getSettingDefinition,
+  readBooleanSetting,
+} from '../configs/battleSettingsCatalog'
 import type { UseI18nResult } from '../useI18n'
+import { BULLET_TIME_DEFAULTS, BULLET_TIME_SETTING_IDS } from '@/mods/builtInMods/bulletTime/settings'
 
 interface BattleControlStoreActions {
   startBattle: () => void
@@ -59,8 +63,18 @@ export function useBattleControls(options: UseBattleControlsOptions) {
     return readBooleanSetting(options.settingsValues.value, 'gameplay.allowManualTimeScale', true)
   })
 
+  const isBulletTimeModRegistered = getSettingDefinition(BULLET_TIME_SETTING_IDS.enabled) !== null
+
   const allowBulletTime = computed(() => {
-    return readBooleanSetting(options.settingsValues.value, 'gameplay.allowBulletTime', true)
+    if (!isBulletTimeModRegistered) {
+      return false
+    }
+
+    return readBooleanSetting(
+      options.settingsValues.value,
+      BULLET_TIME_SETTING_IDS.enabled,
+      BULLET_TIME_DEFAULTS.enabled,
+    )
   })
 
   const allowManualToggleBulletTime = computed(() => {
@@ -68,7 +82,11 @@ export function useBattleControls(options: UseBattleControlsOptions) {
       return false
     }
 
-    return readBooleanSetting(options.settingsValues.value, 'gameplay.allowManualToggleBulletTime', true)
+    return readBooleanSetting(
+      options.settingsValues.value,
+      BULLET_TIME_SETTING_IDS.allowManualToggle,
+      BULLET_TIME_DEFAULTS.allowManualToggle,
+    )
   })
 
   const controlItems = computed(() => {

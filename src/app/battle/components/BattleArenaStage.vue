@@ -5,8 +5,10 @@ import {
   toRef,
 } from 'vue'
 
+import type { BattlePhase } from '@/domain/battle/enums'
 import type { Character } from '@/domain/battle/types'
 import type { BattleSettingsValueMap } from '@/domain/settings/types'
+import type { BattleEngine } from '@/engine/battleEngine'
 
 import { readBooleanSetting, readStringSetting } from '../configs/battleSettingsCatalog'
 import { useArenaAssetFallbacks } from '../composables/arenaStage/useArenaAssetFallbacks'
@@ -21,6 +23,7 @@ import { useArenaInterruptFx } from '../composables/arenaStage/useArenaInterrupt
 import { useArenaLayoutMetrics } from '../composables/arenaStage/useArenaLayoutMetrics'
 import { useArenaResourceTooltip } from '../composables/arenaStage/useArenaResourceTooltip'
 import { useArenaStatusTooltip } from '../composables/arenaStage/useArenaStatusTooltip'
+import { useArenaDialogueBubbles } from '../composables/arenaStage/useArenaDialogueBubbles'
 import { useI18n } from '../useI18n'
 import ArenaAvatarCorners from './arenaStage/ArenaAvatarCorners.vue'
 import ArenaPortraitLayer from './arenaStage/ArenaPortraitLayer.vue'
@@ -33,9 +36,12 @@ import ArenaStatusTooltipPortal from './arenaStage/ArenaStatusTooltipPortal.vue'
 const props = defineProps<{
   allyParticipant: Character | null
   enemyParticipant: Character | null
+  engine: BattleEngine | null
   battleDistance: number
   settingsValues: BattleSettingsValueMap
   timeScale: number
+  phase: BattlePhase
+  isPaused: boolean
 }>()
 
 const emit = defineEmits<{
@@ -49,8 +55,12 @@ const arenaElement = ref<HTMLElement | null>(null)
 
 const allyParticipant = toRef(props, 'allyParticipant')
 const enemyParticipant = toRef(props, 'enemyParticipant')
+const engine = toRef(props, 'engine')
 const battleDistance = toRef(props, 'battleDistance')
 const timeScale = toRef(props, 'timeScale')
+const settingsValues = toRef(props, 'settingsValues')
+const phase = toRef(props, 'phase')
+const isPaused = toRef(props, 'isPaused')
 
 function handleRingCenterClick(role: 'ally' | 'enemy'): void {
   emit('ring-center-click', role)
@@ -247,6 +257,19 @@ const {
 } = useArenaInterruptFx({
   allyParticipant,
   enemyParticipant,
+  engine,
+})
+
+const {
+  allyBubbleVM: allyBubbleVm,
+  enemyBubbleVM: enemyBubbleVm,
+} = useArenaDialogueBubbles({
+  allyParticipant,
+  enemyParticipant,
+  engine,
+  settingsValues,
+  phase,
+  isPaused,
 })
 
 const shouldShowArenaPlaceholder = computed(() => {
@@ -344,6 +367,10 @@ const shouldShowArenaPlaceholder = computed(() => {
       :ally-role-label="t('role.ally')"
       :enemy-role-label="t('role.enemy')"
       :interrupted-text="t('battle.interrupted')"
+      :critical-text="t('battle.critical')"
+      :evaded-text="t('battle.evaded')"
+      :ally-bubble-vm="allyBubbleVm"
+      :enemy-bubble-vm="enemyBubbleVm"
       @ring-center-click="handleRingCenterClick"
       @portrait-error="handlePortraitError"
     />

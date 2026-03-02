@@ -1,0 +1,11 @@
+import {
+  DIALOGUE_BUBBLE_DEFAULTS,
+  DIALOGUE_BUBBLE_SETTING_IDS,
+} from '@/mods/builtInMods/dialogueBubble/settings'
+
+export {
+  DIALOGUE_BUBBLE_DEFAULTS,
+  DIALOGUE_BUBBLE_SETTING_IDS,
+}
+
+export const DIALOGUE_BUBBLE_TRIGGER_THROTTLE_MS = 120

@@ -54,6 +54,42 @@
     "visible": true
   },
   {
+    "id": "hotkey.openSettings",
+    "category": "hotkey",
+    "label": "打开设置",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.openLogs",
+    "category": "hotkey",
+    "label": "打开战斗日志",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.allyTargetRangeIncrease",
+    "category": "hotkey",
+    "label": "我方目标距离 +100",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
+    "id": "hotkey.allyTargetRangeDecrease",
+    "category": "hotkey",
+    "label": "我方目标距离 -100",
+    "type": "hotkey",
+    "default": "",
+    "locked": false,
+    "visible": true
+  },
+  {
     "id": "hotkey.blacklist",
     "category": "hotkey",
     "label": "禁用键位黑名单",

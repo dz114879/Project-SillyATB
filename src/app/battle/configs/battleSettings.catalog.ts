@@ -4,6 +4,7 @@ import infoSettings from './catalogParts/battleSettings.catalog.info.json'
 import gameplaySettings from './catalogParts/battleSettings.catalog.gameplay.json'
 import hotkeySettings from './catalogParts/battleSettings.catalog.hotkey.json'
 import debugSettings from './catalogParts/battleSettings.catalog.debug.json'
+import { enabledModSettings } from '@/mods/enabledMods'
 
 const rawCatalog = {
   version: meta.version,
@@ -14,6 +15,7 @@ const rawCatalog = {
     ...gameplaySettings,
     ...hotkeySettings,
     ...debugSettings,
+    ...enabledModSettings,
   ],
 }
 

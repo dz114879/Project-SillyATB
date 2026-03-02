@@ -36,7 +36,7 @@ export {
 export { checkStatusImmunity } from './status/statusImmunity'
 
 export {
-  findFailNextMoveStatus,
+  findFailNextMoveControl,
   resolveStatusControlFailure,
 } from './status/statusControl'
 

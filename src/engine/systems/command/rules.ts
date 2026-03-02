@@ -79,7 +79,12 @@ export const validateStatusControlRule: CommandValidationRule = (context) => {
     }
   }
 
-  return resolveStatusControlFailure(context.caster, context.skill)
+  return resolveStatusControlFailure(
+    context.caster,
+    context.skill,
+    context.fieldState,
+    context.getSettingValue,
+  )
 }
 
 export const validateTargetsRule: CommandValidationRule = (context) => {

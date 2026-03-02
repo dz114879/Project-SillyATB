@@ -18,12 +18,16 @@ const fieldNameInitial = computed(() => {
 const ariaLabel = computed(() => {
   return `场地效果：${props.fieldState.name}`
 })
+
+const fieldTriggerId = computed(() => {
+  return props.fieldState.effectId ?? props.fieldState.id
+})
 </script>
 
 <template>
   <div
     class="inline-flex h-6 w-6 items-center justify-center overflow-hidden rounded border border-atb-border bg-atb-panel text-[10px] font-semibold text-atb-text"
-    :data-field-trigger="tooltipEnabled ? fieldState.id : undefined"
+    :data-field-trigger="tooltipEnabled ? fieldTriggerId : undefined"
     :aria-label="ariaLabel"
   >
     <img

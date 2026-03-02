@@ -145,6 +145,8 @@ export function executeApplyStatusEffect(
       target,
       statusEffect: statusTemplate,
       sourceCharacterId: caster.id,
+      fieldState: context.getFieldState(),
+      getSettingValue: context.getSettingValue,
     })
 
     if (applyResult.immune) {

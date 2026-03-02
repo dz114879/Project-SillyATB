@@ -3,16 +3,23 @@ import type {
   BattleEvent,
   Character,
   EventModifierDescriptor,
+  FieldState,
   StatusDirectEffectModifierDescriptor,
   TagMatchMode,
 } from '../../../domain/battle/types'
+import type { BattleSettingValue } from '@/domain/settings/types'
 import { applyModifierOperation } from './statusStatModifiers'
-import { getStatusEffectStackCount } from './statusShared'
+import {
+  collectEffectSourcesForParticipantWithField,
+  collectEffectSourcesForParticipantsWithField,
+} from '../effects/effectSources'
 
 export interface CollectStatusEventModifiersContext {
   timing: HookTiming
   event: BattleEvent
   participants: Character[]
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export interface MatchedStatusEventModifier {
@@ -25,6 +32,8 @@ export interface CollectDirectEffectMultiplierContext {
   affect: 'damage' | 'heal'
   appliesTo: 'outgoing' | 'incoming'
   effectiveTags: string[]
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 function normalizeTags(tags: unknown): string[] {
@@ -101,30 +110,31 @@ export function collectMatchedStatusEventModifiers(
   const matched: MatchedStatusEventModifier[] = []
   const relatedParticipantIds = new Set<number>([context.event.actorId, ...context.event.targetIds])
   const effectiveTags = resolveEventEffectiveTags(context.event, context.participants)
+  const sources = collectEffectSourcesForParticipantsWithField({
+    participants: context.participants,
+    fieldState: context.fieldState,
+    getSettingValue: context.getSettingValue,
+  })
 
-  for (const participant of context.participants) {
-    if (!relatedParticipantIds.has(participant.id)) {
+  for (const source of sources) {
+    if (!relatedParticipantIds.has(source.owner.id)) {
       continue
     }
 
-    for (const statusEffect of participant.statusEffects) {
-      const stackCount = getStatusEffectStackCount(statusEffect)
+    if (source.stackCount <= 0) {
+      continue
+    }
 
-      if (stackCount <= 0) {
+    for (const eventModifier of source.eventModifiers) {
+      if (!matchStatusEventModifier(context.event, context.timing, eventModifier, effectiveTags)) {
         continue
       }
 
-      for (const eventModifier of statusEffect.eventModifiers) {
-        if (!matchStatusEventModifier(context.event, context.timing, eventModifier, effectiveTags)) {
-          continue
-        }
-
-        for (let stackIndex = 0; stackIndex < stackCount; stackIndex += 1) {
-          matched.push({
-            owner: participant,
-            eventModifier,
-          })
-        }
+      for (let stackIndex = 0; stackIndex < source.stackCount; stackIndex += 1) {
+        matched.push({
+          owner: source.owner,
+          eventModifier,
+        })
       }
     }
   }
@@ -228,15 +238,18 @@ export function collectStatusDirectEffectMultiplier(
   context: CollectDirectEffectMultiplierContext,
 ): number {
   let totalMultiplier = 1
+  const sources = collectEffectSourcesForParticipantWithField({
+    participant: context.participant,
+    fieldState: context.fieldState,
+    getSettingValue: context.getSettingValue,
+  })
 
-  for (const statusEffect of context.participant.statusEffects) {
-    const stackCount = getStatusEffectStackCount(statusEffect)
-
-    if (stackCount <= 0) {
+  for (const source of sources) {
+    if (source.stackCount <= 0) {
       continue
     }
 
-    const directEffectModifiers = statusEffect.directEffectModifiers ?? []
+    const directEffectModifiers = source.directEffectModifiers ?? []
 
     for (const directModifier of directEffectModifiers) {
       if (directModifier.affect !== context.affect || directModifier.appliesTo !== context.appliesTo) {
@@ -253,7 +266,7 @@ export function collectStatusDirectEffectMultiplier(
 
       const safeMultiplier = Math.max(0, directModifier.multiplier)
 
-      for (let stackIndex = 0; stackIndex < stackCount; stackIndex += 1) {
+      for (let stackIndex = 0; stackIndex < source.stackCount; stackIndex += 1) {
         totalMultiplier *= safeMultiplier
       }
     }

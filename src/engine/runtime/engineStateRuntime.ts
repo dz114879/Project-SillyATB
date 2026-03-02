@@ -10,6 +10,7 @@ import type {
   FieldState,
   SetFieldStateResult,
 } from '../../domain/battle/types'
+import type { BattleSettingValue } from '../../domain/settings/types'
 import type { EventQueue } from '../eventQueue'
 import {
   cloneValue,
@@ -51,11 +52,12 @@ interface CreateEngineStateRuntimeOptions {
   initialParticipants: Character[]
   initialTimeScale: number
   eventQueue: EventQueue
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export function createEngineStateRuntime(options: CreateEngineStateRuntimeOptions): EngineStateRuntime {
   let state = createInitialState(cloneValue(options.initialParticipants), options.initialTimeScale)
-  recomputeParticipantsComputedStats(state.participants)
+  recomputeParticipantsComputedStats(state.participants, state.fieldState, options.getSettingValue)
 
   let eventSequence = 0
 
@@ -174,7 +176,7 @@ export function createEngineStateRuntime(options: CreateEngineStateRuntimeOption
     const preservedTimeScale = state.timeScale
 
     state = createInitialState(cloneValue(options.initialParticipants), preservedTimeScale)
-    recomputeParticipantsComputedStats(state.participants)
+    recomputeParticipantsComputedStats(state.participants, state.fieldState, options.getSettingValue)
     eventSequence = 0
 
     options.eventQueue.clear()

@@ -55,6 +55,8 @@ export const enUSBattle = {
     arenaPlaceholder: 'Arena viewport (reserved)',
     modalPausedHint: 'Battle was auto-paused when opening this modal; resume manually in the left console.',
     interrupted: 'Interrupted!',
+    critical: 'Critical!',
+    evaded: 'Evaded!',
     aria: {
       statusDetailToggle: 'Show detailed description',
       ringCenterAction: 'Open command panel',

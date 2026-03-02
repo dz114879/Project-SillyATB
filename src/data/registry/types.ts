@@ -1,5 +1,7 @@
 import type {
   Character,
+  FieldEffectDefinition,
+  FieldEffectId,
   Skill,
   SkillId,
   StatusEffect,
@@ -8,7 +10,7 @@ import type {
 
 export interface SkillRegistryApi {
   getSkillById: (skillId: SkillId) => Skill | null
-  createSkillLoadout: (skillIds: SkillId[]) => Skill[]
+  createSkillLoadout: (skillIds: SkillId[], sourceLabel?: string) => Skill[]
   getAllSkillIds: () => SkillId[]
 }
 
@@ -17,8 +19,16 @@ export interface StatusRegistryApi {
   getAllStatusEffectIds: () => StatusEffectId[]
 }
 
+export interface FieldEffectRegistryApi {
+  getFieldEffectById: (fieldEffectId: FieldEffectId) => FieldEffectDefinition | null
+  getAllFieldEffectIds: () => FieldEffectId[]
+}
+
 export interface CharacterRegistryApi {
   createDefaultParticipants: () => Character[]
 }
 
-export type DataRegistryApi = SkillRegistryApi & StatusRegistryApi & CharacterRegistryApi
+export type DataRegistryApi = SkillRegistryApi
+  & StatusRegistryApi
+  & FieldEffectRegistryApi
+  & CharacterRegistryApi

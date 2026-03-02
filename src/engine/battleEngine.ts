@@ -16,7 +16,10 @@ import type {
 } from '../domain/battle/types'
 import { clampTimeScale } from '../domain/battle/tickTiming'
 import type { BattleSettingValue } from '../domain/settings/types'
-import { createDefaultParticipants } from '../data/registry'
+import {
+  applyModDataExtensions,
+  createDefaultParticipants,
+} from '../data/registry'
 import type {
   BattleHookHandler,
   BattleHookName,
@@ -52,6 +55,9 @@ import {
 import {
   defaultModLoadPlan,
 } from '../mods/runtime/defaultMods'
+import {
+  collectModDataExtensions,
+} from '../mods/runtime/data/collectModDataExtensions'
 import { createModLogger } from '../mods/runtime/logger'
 import { createModRuntime } from '../mods/runtime/integration/createModRuntime'
 import { applyModToEngine } from '../mods/runtime/integration/applyModToEngine'
@@ -59,6 +65,9 @@ import type { AtbMod } from '../mods/runtime/types'
 import {
   createCommandRuleRegistry,
 } from '../mods/runtime/registry/commandRuleRegistry'
+import {
+  createAttackOutcomeRuleRegistry,
+} from '../mods/runtime/registry/attackOutcomeRuleRegistry'
 import {
   createCustomEffectExecutorRegistry,
 } from '../mods/runtime/registry/customEffectExecutorRegistry'
@@ -68,9 +77,10 @@ import {
 import {
   validateCommand as validateRuntimeCommand,
 } from './systems/commandSystem'
-import type { CommandValidationResult, ValidateCommandOptions } from './systems/commandSystem'
+import type { CommandValidationResult, ValidateCommandContext, ValidateCommandOptions } from './systems/commandSystem'
 import { createModCommandRuleEvaluator } from '../mods/runtime/integration/createModCommandRuleEvaluator'
 import { createModTickSystemRunner } from '../mods/runtime/integration/createModTickSystemRunner'
+import { createModAttackOutcomeEvaluator } from '../mods/runtime/integration/createModAttackOutcomeEvaluator'
 
 export type SnapshotListener = EngineSnapshotListener
 
@@ -114,22 +124,11 @@ export interface CreateBattleEngineOptions {
 }
 
 export function createBattleEngine(options: CreateBattleEngineOptions = {}): BattleEngine {
-  const initialParticipants = cloneValue(options.participants ?? createDefaultParticipants())
   const initialTimeScale = clampTimeScale(options.timeScale ?? DEFAULT_TIME_SCALE)
   const random = options.random ?? Math.random
   const getSettingValue = options.getSettingValue ?? (() => undefined)
 
   const eventQueue = options.eventQueue ?? createEventQueue()
-
-  const stateRuntime = createEngineStateRuntime({
-    initialParticipants,
-    initialTimeScale,
-    eventQueue,
-  })
-
-  const modLogger = createModLogger({
-    appendSystemLog: stateRuntime.appendSystemLog,
-  })
 
   const modLoadPlan = options.mods
     ? buildModLoadPlan({
@@ -137,12 +136,38 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     })
     : defaultModLoadPlan
 
+  const modDataExtensions = collectModDataExtensions(modLoadPlan.sortedMods)
+  applyModDataExtensions(modDataExtensions.data)
+
+  const initialParticipants = cloneValue(options.participants ?? createDefaultParticipants())
+
+  const stateRuntime = createEngineStateRuntime({
+    initialParticipants,
+    initialTimeScale,
+    eventQueue,
+    getSettingValue,
+  })
+
+  const modLogger = createModLogger({
+    appendSystemLog: stateRuntime.appendSystemLog,
+  })
+
   for (const warning of modLoadPlan.warnings) {
     modLogger.warn(warning)
     modLogger.system(warning)
   }
 
   for (const error of modLoadPlan.errors) {
+    modLogger.error(error)
+    modLogger.system(error)
+  }
+
+  for (const warning of modDataExtensions.warnings) {
+    modLogger.warn(warning)
+    modLogger.system(warning)
+  }
+
+  for (const error of modDataExtensions.errors) {
     modLogger.error(error)
     modLogger.system(error)
   }
@@ -158,6 +183,7 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     customEffectExecutor: createCustomEffectExecutorRegistry(),
     commandRule: createCommandRuleRegistry(),
     tickSystem: createTickSystemRegistry(),
+    attackOutcomeRule: createAttackOutcomeRuleRegistry(),
   }
 
   const modRuntime = createModRuntime({
@@ -172,12 +198,20 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     modLogger,
   })
 
+  const modAttackOutcomeEvaluator = createModAttackOutcomeEvaluator({
+    attackOutcomeRuleRegistry: modRegistries.attackOutcomeRule,
+    modLogger,
+  })
+
   const modTickSystemRunner = createModTickSystemRunner({
     tickSystemRegistry: modRegistries.tickSystem,
     modLogger,
   })
 
-  const runtimeValidateCommand = (context: { participants: Character[]; command: Command }, validateOptions: ValidateCommandOptions = {}) => {
+  const runtimeValidateCommand = (
+    context: ValidateCommandContext,
+    validateOptions: ValidateCommandOptions = {},
+  ) => {
     return validateRuntimeCommand(context, {
       ...validateOptions,
       evaluateModCommandRules: modCommandRuleEvaluator,
@@ -190,6 +224,7 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
     getSettingValue,
     customEffectExecutorRegistry: modRegistries.customEffectExecutor,
     validateCommand: runtimeValidateCommand,
+    evaluateAttackOutcome: modAttackOutcomeEvaluator,
   })
 
   const schedulerFactory: BattleEngineSchedulerFactory =
@@ -270,11 +305,14 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
       enqueueInitialEnemyDistanceDecisions({
         participants: stateRuntime.getState().participants,
         currentTick: stateRuntime.getState().currentTick,
+        fieldState: stateRuntime.getFieldState(),
         random,
         getSettingValue,
         enemyAiRuntime: runtimeAssembler.enemyAiRuntime,
       })
     },
+    emitHook: runtimeAssembler.emitHook,
+    createEvent: stateRuntime.createEvent,
   })
 
   const modLifecycleIntegration = applyModToEngine(modRuntime)
@@ -319,6 +357,8 @@ export function createBattleEngine(options: CreateBattleEngineOptions = {}): Bat
       return runtimeValidateCommand({
         participants: stateRuntime.getState().participants,
         command,
+        fieldState: stateRuntime.getFieldState(),
+        getSettingValue,
       }, validateOptions)
     },
     applyDebugStatus(payload) {

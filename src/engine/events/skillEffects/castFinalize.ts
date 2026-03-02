@@ -106,7 +106,11 @@ function applyCastCompletion(
     emitStatusExpiredHook(sourceEvent, context, entry.participant, entry.statusEffect, entry.reason)
   }
 
-  recomputeParticipantsComputedStats(context.participants)
+  recomputeParticipantsComputedStats(
+    context.participants,
+    context.getFieldState(),
+    context.getSettingValue,
+  )
 }
 
 export function finalizeCastSession(

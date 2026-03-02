@@ -17,6 +17,7 @@ import type {
   EnemyCastAiConfig,
   EnemyCastAiConfigOverride,
 } from './ai'
+import type { CharacterDialogueBubbleConfig } from './dialogueBubble'
 
 export interface CharacterAssets {
   avatar?: string
@@ -67,6 +68,7 @@ export interface Character {
   skillList: Skill[]
   entryAutoCastSkillIds: SkillId[]
   currentCommand: Command | null
+  dialogueBubble?: CharacterDialogueBubbleConfig
   castSessionId: string | null
   statusEffects: StatusEffect[]
   ai: EnemyCastAiConfig | null
@@ -84,6 +86,7 @@ export interface CharacterTemplateBase {
   targetRange: number
   skillIds: SkillId[]
   entryAutoCastSkillIds?: SkillId[]
+  dialogueBubble?: CharacterDialogueBubbleConfig
 }
 
 export interface AllyCharacterTemplate extends CharacterTemplateBase {

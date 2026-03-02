@@ -9,9 +9,10 @@
 ## 0. TL;DR
 
 1. **状态**：`src/customData/statusEffects.ts`
-2. **技能**：`src/customData/skills.ts`（技能里会引用状态）
-3. **角色**：`src/customData/allies.ts` / `src/customData/enemies.ts`（角色里会引用技能）
-4. 确保 **ID 不重复**，敌人必须带 **AI 配置**。
+2. **场地效果（可选）**：`src/customData/fieldEffects.ts`
+3. **技能**：`src/customData/skills.ts`（技能里会引用状态/自定义逻辑）
+4. **角色**：`src/customData/allies.ts` / `src/customData/enemies.ts`（角色里会引用技能）
+5. 确保 **ID 不重复**，敌人必须带 **AI 配置**。
 
 ---
 
@@ -21,6 +22,7 @@
 src/customData/
 ├─ allies.ts        # 我方角色
 ├─ enemies.ts       # 敌方角色（必须有 AI）
+├─ fieldEffects.ts  # 场地效果（可选）
 ├─ skills.ts        # 技能库
 ├─ statusEffects.ts # 状态效果库
 └─ types.ts         # CustomDataBlock 类型（不用改）
@@ -62,6 +64,28 @@ export const customSkills = {
 - 你必须自己提供 **完整可运行的数据**。
 - 如果 `skills.ts` / `statusEffects.ts` 设为 `replace`，内置技能/状态会被清空；角色/技能引用必须全部由你自己提供。
 - **至少 1 个 ally + 1 个 enemy**，否则会报错。
+
+### 2.4 Mod 追加数据（可选）
+
+如果你通过 Mod 追加技能/状态效果/场地效果，也可以在 Mod 中填写 `data`（**只能 append**）：
+
+```ts
+const mod: AtbMod = {
+  manifest: { /* ... */ },
+  data: {
+    skills: { mode: 'append', items: [/* Skill[] */] },
+    statusEffects: { mode: 'append', items: [/* StatusEffect[] */] },
+    fieldEffects: { mode: 'append', items: [/* FieldEffectDefinition[] */] },
+  },
+  setup() {},
+}
+```
+
+注意事项：
+
+- 只支持追加技能/状态/场地效果，角色仍需 `customData/allies.ts` 与 `customData/enemies.ts`。
+- Mod 数据会在引擎启动前注入，角色模板校验时会看到这些技能/状态（场地效果同样会被注册）。
+- 如果角色引用了 Mod 技能但 Mod 被关闭，该技能会被忽略并在控制台警告；若角色最终技能列表为空则仍会报错。
 
 ---
 
@@ -209,6 +233,25 @@ const MY_FIREBALL: Skill = {
   ],
 }
 ```
+
+#### 5.1.1 命中修正（可选）
+
+若需要影响命中/暴击/闪避判定，可在伤害 effect 上加以下字段：
+
+```ts
+{
+  id: 'my_fireball_damage',
+  type: 'damage',
+  eventType: 'DamageApply',
+  basePower: 150,
+  hitRateBonus: 15, // 命中修正（正数提高命中/暴击，负数提高闪避）
+  payload: {
+    forceHit: true, // 跳过命中判定（必中特性，不触发暴击/闪避）
+  },
+}
+```
+
+> `forceHit` 只对伤害生效；若未启用相关 Mod，该字段不会产生额外效果。
 
 ### 5.2 施加状态技能模板
 

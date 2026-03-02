@@ -4,6 +4,7 @@ import type {
   BattleSettingDefinition,
   NumberBattleSettingDefinition,
 } from '@/domain/settings/types'
+import { DIALOGUE_BUBBLE_SETTING_IDS } from '@/mods/builtInMods/dialogueBubble/settings'
 
 import type {
   BattleSettingControlType,
@@ -15,6 +16,10 @@ import type {
 const sliderSettingWhitelist = new Set<string>([
   'ui.commandPanelWidthOffset',
   'gameplay.autoStartBattleDelaySec',
+  DIALOGUE_BUBBLE_SETTING_IDS.visibleDurationMs,
+  DIALOGUE_BUBBLE_SETTING_IDS.randomMinIntervalMs,
+  DIALOGUE_BUBBLE_SETTING_IDS.randomMaxIntervalMs,
+  DIALOGUE_BUBBLE_SETTING_IDS.randomCooldownAfterNonRandomMs,
 ])
 
 function buildNumberOptions(definition: NumberBattleSettingDefinition): UiSelectOption[] {

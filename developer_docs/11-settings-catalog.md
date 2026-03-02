@@ -21,7 +21,7 @@
 
 ### 聚合顺序
 
-固定为：`ui -> info -> gameplay -> hotkey -> debug`
+固定为：`ui -> info -> gameplay -> hotkey -> debug -> enabledModSettings`
 
 ---
 
@@ -49,8 +49,26 @@ src/app/battle/configs/
 - `gameplay`
 - `hotkey`
 - `debug`
+- `mod`
 
 写其它分类会在解析时被判非法并跳过。
+
+---
+
+## 1.1 Mod 设置项的静态拼入
+
+Mod 设置不在运行时动态注册，而是通过 `src/mods/enabledMods.ts` 静态拼入：
+
+- `enabledMods`：控制实际启用的 Mod
+- `enabledModSettings`：把 Mod 的设置定义合并进 catalog
+
+禁用 Mod 后对应设置项会从 catalog 消失，值不会保留。
+
+常见内置 Mod 设置定义位置：
+
+- `src/mods/builtInMods/<mod>/settings.ts`
+- `category` 固定为 `mod`
+- 例：场地效果免疫过滤开关 `mod.fieldEffectRespectStatusImmunity`
 
 ---
 
@@ -83,7 +101,7 @@ src/app/battle/configs/
 
 ```json
 "dependsOn": {
-  "settingId": "gameplay.allowBulletTime",
+  "settingId": "mod.bulletTime.enabled",
   "equals": true
 }
 ```
@@ -133,6 +151,12 @@ src/app/battle/configs/
 - 隐藏项值不会强制清空。
 - UI 每次改值会写入 localStorage。
 - 你改了 `default` 但看不到效果，通常是因为本地已有持久化值覆盖。
+- `loadSettings` 内置了子弹时间旧 key 自动迁移（新 key 优先）：
+  - `gameplay.allowBulletTime` -> `mod.bulletTime.enabled`
+  - `gameplay.allowManualToggleBulletTime` -> `mod.bulletTime.allowManualToggle`
+  - `gameplay.autoBulletTimeWhenReady` -> `mod.bulletTime.autoWhenReady`
+  - `gameplay.autoBulletTimeMode` -> `mod.bulletTime.autoMode`
+  - `gameplay.autoBulletTimeMaxDurationTick` -> `mod.bulletTime.autoMaxDurationTick`
 
 ---
 
@@ -213,10 +237,10 @@ src/app/battle/configs/
 
 推荐组合：
 
-- `gameplay.allowBulletTime` -> `true`
-- `gameplay.autoBulletTimeWhenReady` -> `true`
-- `gameplay.autoBulletTimeMode` -> `"untilCastOrTimeout"`
-- `gameplay.autoBulletTimeMaxDurationTick` -> 例如 `20`
+- `mod.bulletTime.enabled` -> `true`
+- `mod.bulletTime.autoWhenReady` -> `true`
+- `mod.bulletTime.autoMode` -> `"untilCastOrTimeout"`
+- `mod.bulletTime.autoMaxDurationTick` -> 例如 `20`
 
 ---
 

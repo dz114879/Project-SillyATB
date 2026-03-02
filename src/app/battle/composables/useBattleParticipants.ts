@@ -1,6 +1,7 @@
 import { computed, type Ref } from 'vue'
 
 import { resolveFieldEffectIcon } from '@/data/assets/fieldEffectIconAssets'
+import { getFieldEffectById } from '@/data/registry'
 import type { BattlePhase } from '@/domain/battle/enums'
 import type {
   BattleConclusion,
@@ -88,9 +89,21 @@ export function useBattleParticipants(options: UseBattleParticipantsOptions) {
       return null
     }
 
+    const fieldEffectId = nextFieldState.effectId ?? nextFieldState.id
+    const definition = fieldEffectId ? getFieldEffectById(fieldEffectId) : null
+    const name = definition?.name ?? nextFieldState.name
+    const iconId = definition?.iconId ?? nextFieldState.iconId
+    const flavorDescription = definition?.flavorDescription ?? nextFieldState.flavorDescription
+    const detailDescription = definition?.detailDescription ?? nextFieldState.detailDescription
+
     return {
       ...nextFieldState,
-      iconUrl: resolveFieldEffectIcon(nextFieldState.id, nextFieldState.iconId),
+      effectId: fieldEffectId ?? nextFieldState.effectId,
+      name,
+      iconId,
+      flavorDescription,
+      detailDescription,
+      iconUrl: resolveFieldEffectIcon(fieldEffectId ?? nextFieldState.id, iconId),
     }
   })
 

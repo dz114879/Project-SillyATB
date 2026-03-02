@@ -155,7 +155,7 @@ const ARCANE_SILENCE: Skill = {
   minRange: 80,
   maxRange: 650,
   cooldownTick: 10,
-  castTimeTick: 2,
+  castTimeTick: 10,
   recoveryTick: 1,
   canMoveWhileCast: false,
   targetType: 'singleEnemy',

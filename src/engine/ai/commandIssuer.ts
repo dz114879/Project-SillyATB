@@ -2,8 +2,10 @@ import type {
   BattleLogMeta,
   Character,
   Command,
+  FieldState,
   Skill,
 } from '../../domain/battle/types'
+import type { BattleSettingValue } from '../../domain/settings/types'
 import { validateCommand } from '../systems/commandSystem'
 import type {
   CommandValidationResult,
@@ -19,6 +21,8 @@ export interface IssueEnemyAiCommandOptions {
   caster: Character
   skill: Skill
   currentTick: number
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
   upsertPendingCommand: (command: Command) => void
   appendLog: (message: string, meta?: BattleLogMeta) => void
   validateCommand?: RuntimeValidateCommand
@@ -46,6 +50,8 @@ export function issueEnemyAiSkillCommand(options: IssueEnemyAiCommandOptions): I
   const validation = commandValidator({
     participants: options.participants,
     command,
+    fieldState: options.fieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   if (!validation.ok) {

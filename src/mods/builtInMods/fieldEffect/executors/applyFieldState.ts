@@ -3,6 +3,7 @@ import type {
   FieldState,
   SkillEffectResultError,
 } from '@/domain/battle/types'
+import { getFieldEffectById, getStatusEffectById } from '@/data/registry'
 import {
   createCustomResolvedResult,
   createEffectResultError,
@@ -12,11 +13,9 @@ import {
   type EffectExecutor,
 } from '@/engine/events/skillEffects/executors/types'
 
-export const DEMO_APPLY_FIELD_STATE_EXECUTOR_ID = 'demo.applyFieldState'
+export const MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID = 'mod.fieldEffect.applyFieldState'
 
-const DEFAULT_FIELD_ID = 'demo_field_state'
-const DEFAULT_FIELD_NAME = '示例场地'
-const DEFAULT_ICON_ID = 'default_icon'
+const DEFAULT_FIELD_EFFECT_ID = 'emerald_domain'
 const DEFAULT_DURATION_TYPE: FieldDurationType = 'tick'
 const DEFAULT_REMAINING_TICK = 4
 
@@ -30,18 +29,6 @@ function readStringPayload(payload: Record<string, unknown>, key: string, fallba
   const normalizedValue = rawValue.trim()
 
   return normalizedValue.length > 0 ? normalizedValue : fallback
-}
-
-function readOptionalStringPayload(payload: Record<string, unknown>, key: string): string | undefined {
-  const rawValue = payload[key]
-
-  if (typeof rawValue !== 'string') {
-    return undefined
-  }
-
-  const normalizedValue = rawValue.trim()
-
-  return normalizedValue.length > 0 ? normalizedValue : undefined
 }
 
 function readDurationTypePayload(payload: Record<string, unknown>): FieldDurationType {
@@ -89,10 +76,10 @@ function buildInvalidPayloadOutcome(payload: Parameters<EffectExecutor>[0], erro
   return {
     kind: 'resolved' as const,
     result: createCustomResolvedResult(payload.effect.id, [], false, error, {
-      executorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      executorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
     }),
     metadata: createStepResolvedMetadata(payload.session.stepIndex, payload.effect.id, {
-      customExecutorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      customExecutorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
       error: error.code,
     }),
   }
@@ -100,31 +87,46 @@ function buildInvalidPayloadOutcome(payload: Parameters<EffectExecutor>[0], erro
 
 function buildFieldState(payload: Parameters<EffectExecutor>[0]): FieldState | SkillEffectResultError {
   const durationType = readDurationTypePayload(payload.runtimePayload)
-  const fieldId = readStringPayload(payload.runtimePayload, 'fieldId', DEFAULT_FIELD_ID)
-  const fieldName = readStringPayload(payload.runtimePayload, 'fieldName', DEFAULT_FIELD_NAME)
-  const iconId = readStringPayload(payload.runtimePayload, 'iconId', DEFAULT_ICON_ID)
+  const fieldEffectId = readStringPayload(
+    payload.runtimePayload,
+    'effectId',
+    readStringPayload(payload.runtimePayload, 'fieldId', DEFAULT_FIELD_EFFECT_ID),
+  )
+  const definition = getFieldEffectById(fieldEffectId)
 
-  if (!fieldId || !fieldName || !iconId) {
-    return createEffectResultError('invalid_field_state_payload', 'fieldId / fieldName / iconId 不能为空。')
+  if (!definition) {
+    return createEffectResultError(
+      'invalid_field_state_payload',
+      `未找到场地效果定义：${fieldEffectId}`,
+    )
   }
 
+  const statusTemplate = definition.type === 'status'
+    ? getStatusEffectById(definition.statusEffectId)
+    : null
+  const remaining = readRemainingPayload(payload.runtimePayload, durationType)
+  const shouldTrackPeriodic = Boolean(statusTemplate?.periodic)
+
   const fieldState: FieldState = {
-    id: fieldId,
-    name: fieldName,
-    iconId,
+    id: fieldEffectId,
+    effectId: fieldEffectId,
+    name: definition.name,
+    iconId: definition.iconId ?? fieldEffectId,
     durationType,
-    remaining: readRemainingPayload(payload.runtimePayload, durationType),
+    remaining,
+    initialRemaining: durationType === 'tick' ? remaining : undefined,
+    periodicTickCounterByTargetId: shouldTrackPeriodic ? {} : undefined,
     sourceCharacterId: payload.caster.id,
     sourceSkillId: payload.skill.id,
     tags: readTagsPayload(payload.runtimePayload),
-    flavorDescription: readOptionalStringPayload(payload.runtimePayload, 'flavorDescription'),
-    detailDescription: readOptionalStringPayload(payload.runtimePayload, 'detailDescription'),
+    flavorDescription: definition.flavorDescription,
+    detailDescription: definition.detailDescription,
   }
 
   return fieldState
 }
 
-export const executeDemoApplyFieldState: EffectExecutor = (payload) => {
+export const executeModFieldEffectApplyFieldState: EffectExecutor = (payload) => {
   const nextFieldState = buildFieldState(payload)
 
   if ('code' in nextFieldState) {
@@ -162,12 +164,12 @@ export const executeDemoApplyFieldState: EffectExecutor = (payload) => {
   return {
     kind: 'resolved' as const,
     result: createCustomResolvedResult(payload.effect.id, perTarget, true, undefined, {
-      executorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      executorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
       fieldStateId: nextFieldState.id,
       replaced: setResult.replaced,
     }),
     metadata: createStepResolvedMetadata(payload.session.stepIndex, payload.effect.id, {
-      customExecutorId: DEMO_APPLY_FIELD_STATE_EXECUTOR_ID,
+      customExecutorId: MOD_FIELD_EFFECT_APPLY_FIELD_STATE_EXECUTOR_ID,
       fieldStateId: nextFieldState.id,
       replaced: setResult.replaced,
     }),

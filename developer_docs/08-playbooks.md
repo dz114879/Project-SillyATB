@@ -498,8 +498,8 @@ ai: {
 1. 在 `src/mods/examples/your-mod/` 新建 `index.ts`
 2. 导出 `AtbMod`，声明 `manifest`（`id/version/apiVersion` 必填）
 3. 在 `setup(context)` 注册 `registerCustomEffectExecutor(executorId, executor)`
-4. 在 `src/customData/skills.ts` 新增 `type: 'custom'` effect，填写同名 `executorId`
-5. 将技能挂到 ally/enemy 的 `skillIds`
+4. 在 mod 内通过 `data.skills: { mode: 'append', items: [...] }` 注入一个最小示例技能（`type: 'custom'` + 同名 `executorId`）
+5. 需要默认可用时，再把该技能挂到 ally/enemy 的 `skillIds`
 6. 验证：
    - dev console 有 `[mod-loader]` / `[mod-runtime]`
    - 系统日志有 `[mods]` 与 executor 运行日志
@@ -508,22 +508,24 @@ ai: {
 仓库现成样例：
 
 - `src/mods/examples/demo-custom-effect/index.ts`
+- `src/mods/examples/demo-custom-effect/data/skills.ts`
 - `src/mods/examples/demo-custom-effect/executors/boostActionGauge.ts`
-- `src/customData/skills.ts` 的 `demo_custom_boost_action_gauge`
 
 补充规则：
 
 - 多个 mod 注册同一 `executorId`：后加载者覆盖（并记录覆盖日志）
 - 加载顺序：`order asc -> id asc`，同时满足 `dependsOn` 拓扑约束
+- 从 `enabledMods` 移除该 mod 后，其 `mod.data` 注入（技能/状态/场地）会一并失效
 
 ---
 
 ### 8.9.1 Mod / customData 职责边界
 
-- 技能静态定义（ID、effects、payload）放 `customData/skills.ts`
+- 真实可交付内容建议放 `builtInMods/*`，教学示例放 `examples/*`
+- 示例技能优先随 mod 通过 `mod.data.skills` 注入
 - 运行时行为（解释 payload、改写角色状态）放 `mods/*`
-- 不要把重运行时逻辑塞回 `customData`
-- 不要把静态模板硬编码进 executor
+- `customData/*` 适合“用户长期自定义数据”；关闭 mod 时这部分仍会保留
+- 不要把重运行时逻辑塞回 `customData`，也不要把静态模板硬编码进 executor
 
 ---
 

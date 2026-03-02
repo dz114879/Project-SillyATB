@@ -1,9 +1,11 @@
 import { matchTagsByRule } from '../../domain/battle/tagMatch'
 import type {
   Character,
+  FieldState,
   Skill,
   SkillId,
 } from '../../domain/battle/types'
+import type { BattleSettingValue } from '../../domain/settings/types'
 import type { EnemyAiDecisionCache } from '../runtime/enemyAiRuntime'
 import type {
   EnemySimpleCastAiConfig,
@@ -101,7 +103,13 @@ function resolveBasicSkills(caster: Character, config: EnemySimpleCastAiConfig):
   )
 }
 
-function pickAvailableSkillFromPool(caster: Character, pool: Skill[], random: () => number): Skill | null {
+function pickAvailableSkillFromPool(
+  caster: Character,
+  pool: Skill[],
+  random: () => number,
+  fieldState?: FieldState | null,
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined,
+): Skill | null {
   if (pool.length === 0) {
     return null
   }
@@ -115,7 +123,7 @@ function pickAvailableSkillFromPool(caster: Character, pool: Skill[], random: ()
       continue
     }
 
-    const availability = resolveSelectionAvailability(caster, candidate)
+    const availability = resolveSelectionAvailability(caster, candidate, fieldState, getSettingValue)
 
     if (!availability.ok) {
       continue
@@ -142,9 +150,23 @@ function normalizeCycleIndex(cycleIndex: number, cycleLength: number): number {
   return result >= 0 ? result : result + cycleLength
 }
 
-function selectSkillFromStep(options: SelectSkillFromStepOptions): { skill: Skill | null, source: 'cycle_pool' | 'fallback_basic' } {
+function selectSkillFromStep(
+  options: SelectSkillFromStepOptions & {
+    fieldState?: FieldState | null
+    getSettingValue?: (settingId: string) => BattleSettingValue | undefined
+  },
+): {
+  skill: Skill | null
+  source: 'cycle_pool' | 'fallback_basic'
+} {
   const cyclePool = resolveSkillsFromStep(options.caster, options.step)
-  const cyclePoolPicked = pickAvailableSkillFromPool(options.caster, cyclePool, options.random)
+  const cyclePoolPicked = pickAvailableSkillFromPool(
+    options.caster,
+    cyclePool,
+    options.random,
+    options.fieldState,
+    options.getSettingValue,
+  )
 
   if (cyclePoolPicked) {
     return {
@@ -154,7 +176,13 @@ function selectSkillFromStep(options: SelectSkillFromStepOptions): { skill: Skil
   }
 
   const basicPool = resolveBasicSkills(options.caster, options.config)
-  const basicPicked = pickAvailableSkillFromPool(options.caster, basicPool, options.random)
+  const basicPicked = pickAvailableSkillFromPool(
+    options.caster,
+    basicPool,
+    options.random,
+    options.fieldState,
+    options.getSettingValue,
+  )
 
   if (basicPicked) {
     return {
@@ -174,6 +202,8 @@ export interface PlanSimpleCastSkillOptions {
   config: EnemySimpleCastAiConfig
   cache: EnemyAiDecisionCache
   random: () => number
+  fieldState?: FieldState | null
+  getSettingValue?: (settingId: string) => BattleSettingValue | undefined
 }
 
 export function planSimpleCastSkill(options: PlanSimpleCastSkillOptions): SimpleCastPlanResult {
@@ -199,7 +229,12 @@ export function planSimpleCastSkill(options: PlanSimpleCastSkillOptions): Simple
     const preselected = options.caster.skillList.find((skill) => skill.id === options.cache.simple.preselectedSkillId)
 
     if (preselected && currentStepPool.some((skill) => skill.id === preselected.id)) {
-      const availability = resolveSelectionAvailability(options.caster, preselected)
+      const availability = resolveSelectionAvailability(
+        options.caster,
+        preselected,
+        options.fieldState,
+        options.getSettingValue,
+      )
 
       if (availability.ok) {
         return {
@@ -220,6 +255,8 @@ export function planSimpleCastSkill(options: PlanSimpleCastSkillOptions): Simple
     config: options.config,
     step: currentStep,
     random: options.random,
+    fieldState: options.fieldState,
+    getSettingValue: options.getSettingValue,
   })
 
   if (!selected.skill) {

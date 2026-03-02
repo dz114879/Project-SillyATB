@@ -1,0 +1,86 @@
+.battle-debug-status-applier,
+.battle-debug-status-editor,
+.battle-debug-stat-modifier {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.battle-debug-status-applier__header,
+.battle-debug-status-editor__header,
+.battle-debug-stat-modifier__header {
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--atb-border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.battle-debug-status-applier__header-copy,
+.battle-debug-status-editor__header-copy,
+.battle-debug-stat-modifier__header-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.battle-debug-status-applier__header-copy h3,
+.battle-debug-status-editor__header-copy h3,
+.battle-debug-stat-modifier__header-copy h3 {
+  margin: 0;
+}
+
+.battle-debug-status-applier__header-copy p,
+.battle-debug-status-editor__header-copy p,
+.battle-debug-stat-modifier__header-copy p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--atb-text-muted);
+}
+
+.battle-debug-status-applier__field,
+.battle-debug-status-editor__field,
+.battle-debug-stat-modifier__field {
+  display: grid;
+  gap: 4px;
+}
+
+.battle-debug-status-applier__field span,
+.battle-debug-status-editor__field span,
+.battle-debug-stat-modifier__field span {
+  font-size: 12px;
+  color: var(--atb-text-muted);
+}
+
+.battle-debug-status-applier__field input,
+.battle-debug-status-editor__field input,
+.battle-debug-stat-modifier__field input {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: var(--atb-select-radius);
+  border: 1px solid var(--atb-select-border);
+  background: var(--atb-select-bg);
+  color: var(--atb-select-color);
+  font-size: var(--atb-font-size);
+}
+
+.battle-debug-status-applier__actions,
+.battle-debug-status-editor__actions,
+.battle-debug-stat-modifier__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.battle-debug-status-applier__result--success,
+.battle-debug-status-editor__result--success,
+.battle-debug-stat-modifier__result--success {
+  color: #5fbf8f;
+}
+
+.battle-debug-status-applier__result--error,
+.battle-debug-status-editor__result--error,
+.battle-debug-stat-modifier__result--error {
+  color: #e48787;
+}

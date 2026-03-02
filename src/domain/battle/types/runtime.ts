@@ -12,6 +12,7 @@ import type {
   CharacterId,
   CommandPanelVisibilityMode,
   FieldDurationType,
+  FieldEffectId,
   FieldStateId,
   SkillId,
   StatusEffectId,
@@ -191,10 +192,13 @@ export interface DebugModifyParticipantStatsResult {
 
 export interface FieldState {
   id: FieldStateId
+  effectId?: FieldEffectId
   name: string
   iconId: string
   durationType: FieldDurationType
   remaining: number
+  initialRemaining?: number
+  periodicTickCounterByTargetId?: Record<CharacterId, number>
   sourceCharacterId: CharacterId
   sourceSkillId?: SkillId
   tags?: string[]

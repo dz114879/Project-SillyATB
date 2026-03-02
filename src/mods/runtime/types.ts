@@ -1,9 +1,14 @@
-import type { BattleLogMeta } from '@/domain/battle/types'
+import type { BattleLogMeta, FieldEffectDefinition, Skill, StatusEffect } from '@/domain/battle/types'
 import type {
   CommandRuleRegistry,
   ModCommandRule,
   RegisterCommandRuleOptions,
 } from './registry/commandRuleRegistry'
+import type {
+  AttackOutcomeRule,
+  AttackOutcomeRuleRegistry,
+  RegisterAttackOutcomeRuleOptions,
+} from './registry/attackOutcomeRuleRegistry'
 import type {
   CustomEffectExecutor,
   CustomEffectExecutorRegistry,
@@ -21,6 +26,7 @@ export interface ModRegistryApi {
   customEffectExecutor: CustomEffectExecutorRegistry
   commandRule: CommandRuleRegistry
   tickSystem: TickSystemRegistry
+  attackOutcomeRule: AttackOutcomeRuleRegistry
 }
 
 export interface ModManifest {
@@ -40,6 +46,17 @@ export interface NormalizedModManifest extends Omit<ModManifest, 'order' | 'depe
 
 export type ModLogLevel = 'info' | 'warn' | 'error'
 
+export interface ModDataBlock<T> {
+  mode: 'append'
+  items: T[]
+}
+
+export interface ModDataExtensions {
+  skills?: ModDataBlock<Skill>
+  statusEffects?: ModDataBlock<StatusEffect>
+  fieldEffects?: ModDataBlock<FieldEffectDefinition>
+}
+
 export interface ModSetupContext {
   readonly manifest: NormalizedModManifest
   appendSystemLog: (message: string, meta?: BattleLogMeta) => void
@@ -54,6 +71,11 @@ export interface ModSetupContext {
     rule: ModCommandRule,
     options?: Omit<RegisterCommandRuleOptions, 'source'>,
   ) => void
+  registerAttackOutcomeRule: (
+    ruleId: string,
+    rule: AttackOutcomeRule,
+    options?: Omit<RegisterAttackOutcomeRuleOptions, 'source'>,
+  ) => void
   registerTickSystem: (
     systemId: string,
     system: ModTickSystem,
@@ -66,6 +88,7 @@ export type ModTeardown = () => void
 export interface AtbMod {
   manifest: ModManifest
   setup: (context: ModSetupContext) => void | ModTeardown
+  data?: ModDataExtensions
 }
 
 export interface DiscoveredMod {

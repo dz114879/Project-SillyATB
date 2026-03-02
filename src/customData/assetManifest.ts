@@ -41,5 +41,6 @@ export const assetManifest: Readonly<AssetManifest> = Object.freeze({
   soundEffects: Object.freeze({
     castStart: 'https://files.catbox.moe/n0swo0.ogg',
     hit: 'https://files.catbox.moe/yr04u9.ogg',
+    fullCharge: 'https://files.catbox.moe/5s0i9c.ogg',
   }),
 })

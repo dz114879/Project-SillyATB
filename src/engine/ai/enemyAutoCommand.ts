@@ -3,6 +3,7 @@ import type {
   Character,
   Command,
   EnemyCastAiConfig,
+  FieldState,
 } from '../../domain/battle/types'
 import type { BattleSettingValue } from '../../domain/settings/types'
 import { AI_NO_SKILL_STANDBY_LOG_META } from '../logMeta'
@@ -38,6 +39,7 @@ type RuntimeValidateCommand = (context: ValidateCommandContext, options?: Valida
 export interface EnqueueAutoEnemyCommandsOptions {
   participants: Character[]
   currentTick: number
+  fieldState?: FieldState | null
   random: () => number
   getSettingValue: (settingId: string) => BattleSettingValue | undefined
   enemyAiRuntime: EnemyAiRuntime
@@ -96,6 +98,7 @@ interface ApplyEnemyDistanceDecisionOptions {
   simplePlan: SimpleCastPlanResult | null
   complexDecision: ComplexCastDecisionResult | null
   commandIssued: boolean
+  fieldState?: FieldState | null
 }
 
 function applyEnemyDistanceDecision(options: ApplyEnemyDistanceDecisionOptions): void {
@@ -143,6 +146,8 @@ function applyEnemyDistanceDecision(options: ApplyEnemyDistanceDecisionOptions):
           priorityRecalcIntervalTick,
           forceRefreshPriorities: false,
           random: options.random,
+          fieldState: options.fieldState,
+          getSettingValue: options.getSettingValue,
         })
       }
 
@@ -227,6 +232,8 @@ export function enqueueAutoEnemyCommands(options: EnqueueAutoEnemyCommandsOption
         config: aiConfig.simple,
         cache,
         random: options.random,
+        fieldState: options.fieldState,
+        getSettingValue: options.getSettingValue,
       })
 
       if (simplePlan.type === 'selected') {
@@ -235,6 +242,8 @@ export function enqueueAutoEnemyCommands(options: EnqueueAutoEnemyCommandsOption
           caster: participant,
           skill: simplePlan.skill,
           currentTick: options.currentTick,
+          fieldState: options.fieldState,
+          getSettingValue: options.getSettingValue,
           upsertPendingCommand: options.upsertPendingCommand,
           appendLog: options.appendLog,
           validateCommand: options.validateCommand,
@@ -267,6 +276,8 @@ export function enqueueAutoEnemyCommands(options: EnqueueAutoEnemyCommandsOption
         priorityRecalcIntervalTick,
         forceRefreshPriorities: forceRefreshComplexPriorities,
         random: options.random,
+        fieldState: options.fieldState,
+        getSettingValue: options.getSettingValue,
       })
 
       if (complexDecision.type === 'selected') {
@@ -275,6 +286,8 @@ export function enqueueAutoEnemyCommands(options: EnqueueAutoEnemyCommandsOption
           caster: participant,
           skill: complexDecision.skill,
           currentTick: options.currentTick,
+          fieldState: options.fieldState,
+          getSettingValue: options.getSettingValue,
           upsertPendingCommand: options.upsertPendingCommand,
           appendLog: options.appendLog,
           validateCommand: options.validateCommand,
@@ -299,6 +312,7 @@ export function enqueueAutoEnemyCommands(options: EnqueueAutoEnemyCommandsOption
       simplePlan,
       complexDecision,
       commandIssued,
+      fieldState: options.fieldState,
     })
 
     if (!commandIssued && participant.skillList.length > 0) {
@@ -318,6 +332,7 @@ export interface EnqueueInitialEnemyDistanceDecisionsOptions {
   random: () => number
   getSettingValue: (settingId: string) => BattleSettingValue | undefined
   enemyAiRuntime: EnemyAiRuntime
+  fieldState?: FieldState | null
 }
 
 export function enqueueInitialEnemyDistanceDecisions(options: EnqueueInitialEnemyDistanceDecisionsOptions): void {
@@ -340,6 +355,7 @@ export function enqueueInitialEnemyDistanceDecisions(options: EnqueueInitialEnem
       simplePlan: null,
       complexDecision: null,
       commandIssued: false,
+      fieldState: options.fieldState,
     })
   }
 }

@@ -15,6 +15,7 @@ import type { ModifierPipeline } from '../hooks/pipeline'
 import { dispatchBattleEvent } from './eventDispatcher'
 import type { CreateCastSessionPayload } from './types'
 import type { CustomEffectExecutorRegistry } from '@/mods/runtime/registry/customEffectExecutorRegistry'
+import type { AttackOutcomeEvaluator } from '@/mods/runtime/registry/attackOutcomeRuleRegistry'
 import type {
   CommandValidationResult,
   ValidateCommandContext,
@@ -70,6 +71,7 @@ interface ProcessEventQueueOptions {
     options?: ValidateCommandOptions,
   ) => CommandValidationResult
   customEffectExecutorRegistry: CustomEffectExecutorRegistry
+  evaluateAttackOutcome: AttackOutcomeEvaluator
 }
 
 export function processBattleEventQueue(options: ProcessEventQueueOptions): void {
@@ -108,6 +110,8 @@ export function processBattleEventQueue(options: ProcessEventQueueOptions): void
       timing: 'before',
       event: dequeuedEvent,
       participants: options.participants,
+      fieldState: options.getFieldState(),
+      getSettingValue: options.getSettingValue,
     })
 
     if (beforePipelineResult.cancelled) {
@@ -154,6 +158,7 @@ export function processBattleEventQueue(options: ProcessEventQueueOptions): void
       cancelCastSessionsByCaster: options.cancelCastSessionsByCaster,
       validateCommand: options.validateCommand,
       customEffectExecutorRegistry: options.customEffectExecutorRegistry,
+      evaluateAttackOutcome: options.evaluateAttackOutcome,
     })
 
     if (dispatchResult.handled) {
@@ -169,6 +174,8 @@ export function processBattleEventQueue(options: ProcessEventQueueOptions): void
       timing: 'after',
       event: currentEvent,
       participants: options.participants,
+      fieldState: options.getFieldState(),
+      getSettingValue: options.getSettingValue,
     })
 
     if (!afterPipelineResult.cancelled) {

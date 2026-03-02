@@ -5,6 +5,10 @@ import {
   type Ref,
 } from 'vue'
 
+import {
+  TARGET_RANGE_STEP,
+} from '@/domain/battle/constants'
+
 import type { BattlePhase } from '@/domain/battle/enums'
 import type {
   Character,
@@ -35,9 +39,14 @@ type HotkeyAction =
   | { type: 'togglePause' }
   | { type: 'castSelectedSkill' }
   | { type: 'switchFolder', folderId: string }
+  | { type: 'openSettings' }
+  | { type: 'openLogs' }
+  | { type: 'adjustAllyTargetRange', delta: number }
 
 interface UseBattleHotkeysOptions {
   settingsValues: Ref<BattleSettingsValueMap>
+  openOverlayByHotkey: (type: 'settings' | 'logs') => void
+  adjustAllyTargetRangeByDelta: (delta: number) => void
   isOverlayOpen: Ref<boolean>
   player: Ref<Character | null>
   participants: Ref<Character[]>
@@ -91,6 +100,26 @@ export function useBattleHotkeys(options: UseBattleHotkeysOptions) {
         folderId: folder.id,
       })
     })
+
+    const openSettingsCode = normalizeHotkeySettingValue(options.settingsValues.value, 'hotkey.openSettings')
+    if (openSettingsCode && !blacklistSet.value.has(openSettingsCode)) {
+      nextMap.set(openSettingsCode, { type: 'openSettings' })
+    }
+
+    const openLogsCode = normalizeHotkeySettingValue(options.settingsValues.value, 'hotkey.openLogs')
+    if (openLogsCode && !blacklistSet.value.has(openLogsCode)) {
+      nextMap.set(openLogsCode, { type: 'openLogs' })
+    }
+
+    const targetRangeIncreaseCode = normalizeHotkeySettingValue(options.settingsValues.value, 'hotkey.allyTargetRangeIncrease')
+    if (targetRangeIncreaseCode && !blacklistSet.value.has(targetRangeIncreaseCode)) {
+      nextMap.set(targetRangeIncreaseCode, { type: 'adjustAllyTargetRange', delta: TARGET_RANGE_STEP })
+    }
+
+    const targetRangeDecreaseCode = normalizeHotkeySettingValue(options.settingsValues.value, 'hotkey.allyTargetRangeDecrease')
+    if (targetRangeDecreaseCode && !blacklistSet.value.has(targetRangeDecreaseCode)) {
+      nextMap.set(targetRangeDecreaseCode, { type: 'adjustAllyTargetRange', delta: -TARGET_RANGE_STEP })
+    }
 
     return nextMap
   })
@@ -166,6 +195,21 @@ export function useBattleHotkeys(options: UseBattleHotkeysOptions) {
 
     if (action.type === 'togglePause') {
       options.handleControlAction('togglePause')
+      return
+    }
+
+    if (action.type === 'openSettings') {
+      options.openOverlayByHotkey('settings')
+      return
+    }
+
+    if (action.type === 'openLogs') {
+      options.openOverlayByHotkey('logs')
+      return
+    }
+
+    if (action.type === 'adjustAllyTargetRange') {
+      options.adjustAllyTargetRangeByDelta(action.delta)
       return
     }
 
