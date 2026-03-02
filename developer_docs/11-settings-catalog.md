@@ -101,7 +101,7 @@ Mod 设置不在运行时动态注册，而是通过 `src/mods/enabledMods.ts` �
 
 ```json
 "dependsOn": {
-  "settingId": "gameplay.allowBulletTime",
+  "settingId": "mod.bulletTime.enabled",
   "equals": true
 }
 ```
@@ -151,6 +151,12 @@ Mod 设置不在运行时动态注册，而是通过 `src/mods/enabledMods.ts` �
 - 隐藏项值不会强制清空。
 - UI 每次改值会写入 localStorage。
 - 你改了 `default` 但看不到效果，通常是因为本地已有持久化值覆盖。
+- `loadSettings` 内置了子弹时间旧 key 自动迁移（新 key 优先）：
+  - `gameplay.allowBulletTime` -> `mod.bulletTime.enabled`
+  - `gameplay.allowManualToggleBulletTime` -> `mod.bulletTime.allowManualToggle`
+  - `gameplay.autoBulletTimeWhenReady` -> `mod.bulletTime.autoWhenReady`
+  - `gameplay.autoBulletTimeMode` -> `mod.bulletTime.autoMode`
+  - `gameplay.autoBulletTimeMaxDurationTick` -> `mod.bulletTime.autoMaxDurationTick`
 
 ---
 
@@ -231,10 +237,10 @@ Mod 设置不在运行时动态注册，而是通过 `src/mods/enabledMods.ts` �
 
 推荐组合：
 
-- `gameplay.allowBulletTime` -> `true`
-- `gameplay.autoBulletTimeWhenReady` -> `true`
-- `gameplay.autoBulletTimeMode` -> `"untilCastOrTimeout"`
-- `gameplay.autoBulletTimeMaxDurationTick` -> 例如 `20`
+- `mod.bulletTime.enabled` -> `true`
+- `mod.bulletTime.autoWhenReady` -> `true`
+- `mod.bulletTime.autoMode` -> `"untilCastOrTimeout"`
+- `mod.bulletTime.autoMaxDurationTick` -> 例如 `20`
 
 ---
 

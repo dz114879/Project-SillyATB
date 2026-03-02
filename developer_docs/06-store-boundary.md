@@ -172,9 +172,9 @@
 
 职责：
 - 监听 `gameplay.defaultTimeScale`，同步到 `battleStore.setTimeScale`
-- 当 `gameplay.allowBulletTime = false` 且当前慢动作开启时：
+- 当 `mod.bulletTime.enabled = false`（或 bulletTime mod 未启用、设置未注册）且当前慢动作开启时：
   - 强制关闭 `isSlowMotionEnabled`
-  - 还原默认倍速
+  - 还原默认倍速（`gameplay.defaultTimeScale`）
 
 ### 6.5.3 其它“settings -> runtime”副作用 composable
 

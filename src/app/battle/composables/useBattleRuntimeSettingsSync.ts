@@ -12,7 +12,9 @@ import type { BattleSettingsValueMap } from '@/domain/settings/types'
 import {
   readBooleanSetting,
   readNumberSetting,
+  getSettingDefinition,
 } from '../configs/battleSettingsCatalog'
+import { BULLET_TIME_DEFAULTS, BULLET_TIME_SETTING_IDS } from '@/mods/builtInMods/bulletTime/settings'
 
 interface RuntimeSettingsUiState {
   isSlowMotionEnabled: boolean
@@ -26,6 +28,8 @@ interface UseBattleRuntimeSettingsSyncOptions {
 }
 
 export function useBattleRuntimeSettingsSync(options: UseBattleRuntimeSettingsSyncOptions): void {
+  const isBulletTimeModRegistered = getSettingDefinition(BULLET_TIME_SETTING_IDS.enabled) !== null
+
   const resolveDefaultTimeScale = (): number => {
     const configuredValue = readNumberSetting(
       options.settingsValues.value,
@@ -48,17 +52,18 @@ export function useBattleRuntimeSettingsSync(options: UseBattleRuntimeSettingsSy
 
   watch(
     [
-      () => options.settingsValues.value['gameplay.allowBulletTime'],
+      () => options.settingsValues.value[BULLET_TIME_SETTING_IDS.enabled],
       () => options.uiState.value.isSlowMotionEnabled,
     ],
     () => {
       const isBulletTimeAllowed = readBooleanSetting(
         options.settingsValues.value,
-        'gameplay.allowBulletTime',
-        true,
+        BULLET_TIME_SETTING_IDS.enabled,
+        BULLET_TIME_DEFAULTS.enabled,
       )
+      const isBulletTimeEffectivelyAllowed = isBulletTimeModRegistered && isBulletTimeAllowed
 
-      if (isBulletTimeAllowed || !options.uiState.value.isSlowMotionEnabled) {
+      if (isBulletTimeEffectivelyAllowed || !options.uiState.value.isSlowMotionEnabled) {
         return
       }
 

@@ -12,6 +12,29 @@ interface PersistedSettingsSchema {
 
 const SETTINGS_STORAGE_KEY = 'atb:battle-settings'
 
+const LEGACY_SETTING_KEY_MAPPINGS = [
+  {
+    oldKey: 'gameplay.allowBulletTime',
+    newKey: 'mod.bulletTime.enabled',
+  },
+  {
+    oldKey: 'gameplay.allowManualToggleBulletTime',
+    newKey: 'mod.bulletTime.allowManualToggle',
+  },
+  {
+    oldKey: 'gameplay.autoBulletTimeWhenReady',
+    newKey: 'mod.bulletTime.autoWhenReady',
+  },
+  {
+    oldKey: 'gameplay.autoBulletTimeMode',
+    newKey: 'mod.bulletTime.autoMode',
+  },
+  {
+    oldKey: 'gameplay.autoBulletTimeMaxDurationTick',
+    newKey: 'mod.bulletTime.autoMaxDurationTick',
+  },
+] as const
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -61,6 +84,30 @@ function isPersistedSettingsSchema(value: unknown): value is PersistedSettingsSc
   return isRecord(value.values)
 }
 
+function applyLegacySettingMappings(rawValues: Record<string, unknown>): Record<string, unknown> {
+  const migratedValues: Record<string, unknown> = {
+    ...rawValues,
+  }
+
+  LEGACY_SETTING_KEY_MAPPINGS.forEach(({ oldKey, newKey }) => {
+    const hasNewKey = Object.prototype.hasOwnProperty.call(migratedValues, newKey)
+
+    if (hasNewKey) {
+      return
+    }
+
+    const hasOldKey = Object.prototype.hasOwnProperty.call(migratedValues, oldKey)
+
+    if (!hasOldKey) {
+      return
+    }
+
+    migratedValues[newKey] = migratedValues[oldKey]
+  })
+
+  return migratedValues
+}
+
 export function loadSettings(defaultValues: BattleSettingsValueMap): BattleSettingsValueMap {
   const normalizedDefaults = normalizeValues({}, defaultValues)
   const localStorageRef = getLocalStorage()
@@ -93,7 +140,8 @@ export function loadSettings(defaultValues: BattleSettingsValueMap): BattleSetti
       return normalizedDefaults
     }
 
-    return normalizeValues(parsedPayload.values, normalizedDefaults)
+    const valuesWithLegacyMappings = applyLegacySettingMappings(parsedPayload.values)
+    return normalizeValues(valuesWithLegacyMappings, normalizedDefaults)
   }
   catch {
     return normalizedDefaults

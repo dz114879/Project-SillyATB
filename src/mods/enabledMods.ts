@@ -9,6 +9,8 @@ import type { AtbMod } from './runtime/types'
 
 import dodgeAndCritMod from './builtInMods/dodgeAndCrit'
 import { dodgeAndCritSettings } from './builtInMods/dodgeAndCrit/settings'
+import bulletTimeMod from './builtInMods/bulletTime'
+import { bulletTimeSettings } from './builtInMods/bulletTime/settings'
 import fieldEffectMod from './builtInMods/fieldEffect'
 import { fieldEffectSettings } from './builtInMods/fieldEffect/settings'
 import demoCommandRuleMod from './examples/demo-command-rule'
@@ -33,6 +35,9 @@ const modEntries: EnabledModEntry[] = [
 
   // built-in：动态台词气泡
   { enabled: true, mod: dialogueBubbleMod, settings: dialogueBubbleSettings },
+
+  // built-in：子弹时间控制
+  { enabled: true, mod: bulletTimeMod, settings: bulletTimeSettings },
 
   // example：command rule 教学示例
   { enabled: true, mod: demoCommandRuleMod },
